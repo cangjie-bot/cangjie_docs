@@ -17,6 +17,8 @@ The system requirements for the Linux version of the Cangjie toolchain are as fo
 | x86_64       | glibc 2.27, Linux Kernel 4.15 or later, with libstdc++ 6.0.24 or later installed |
 | aarch64      | glibc 2.27, Linux Kernel 4.15 or later, with libstdc++ 6.0.24 or later installed |
 
+The above system requirements also apply to running Cangjie executables compiled by the toolchain. For runtime deployment, see the [Deploying the Cangjie Runtime](../deploy_and_run/runtime_deploy.md) section.
+
 For Ubuntu 18.04, additional dependency packages must be installed:
 
 ```bash
@@ -29,7 +31,7 @@ Additionally, the Cangjie toolchain depends on the OpenSSL 3 component, which ma
 
 #### macOS
 
-The macOS version of the Cangjie toolchain supports macOS 12.0 and later.
+The macOS version of the Cangjie toolchain supports macOS 12.0 and later. Cangjie executables compiled by the toolchain also require macOS 12.0 or later.
 
 Before using the macOS version, the following dependency package must be installed by executing the following command:
 
