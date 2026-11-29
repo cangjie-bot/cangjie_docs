@@ -21,9 +21,11 @@ The directory structure of this repository is as follows:
 
 ```text
 .
-└── docs
-    ├── cmd-tools    # This directory stores the Cangjie programming language command-line tool usage guide
-    └── dev-guide    # This directory stores the Cangjie programming language development guide
+├── docs
+│   ├── central-repo    # This directory stores the documentation for the Cangjie central repository
+│   ├── dev-guide       # This directory stores the Cangjie programming language development guide
+│   └── tools           # This directory stores the Cangjie programming language command-line tool usage guide
+└── release-notes       # This directory stores the Cangjie release notes
 ```
 
 ## Document Versions and Branch Descriptions
