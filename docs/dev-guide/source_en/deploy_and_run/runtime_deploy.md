@@ -4,7 +4,7 @@ To ensure the Cangjie executable can run properly across different operating sys
 
 Installing the complete Cangjie toolchain includes both the Cangjie code compilation environment and the runtime installation (see the [Installing the Cangjie Toolchain](../first_understanding/install.md) section for details). If code compilation is not required and only the execution of binaries is needed, the runtime can be deployed independently in the environment.
 
-Cangjie executables have the same environment requirements as the Cangjie toolchain. Ensure that the execution environment meets the system requirements listed in the [Installing the Cangjie Toolchain](../first_understanding/install.md) section.
+Cangjie executables have the same environment requirements as the Cangjie toolchain. Ensure that the execution environment meets the system requirements listed in the [Installing the Cangjie Toolchain](../first_understanding/install.md) section. Some standard library capabilities may have additional runtime requirements. For details, refer to the "Cangjie Programming Language Library API" manual.
 
 This section describes the deployment of the Cangjie runtime.
 
