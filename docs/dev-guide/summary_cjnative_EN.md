@@ -117,6 +117,9 @@
     - [Annotations](source_en/reflect_and_annotation/anno.md)
 - [Cross-Language Interoperability]()
     - [Cangjie-C Interoperability](source_en/FFI/cangjie-c.md)
+<!--Del_sink-->
+    - [Cangjie-ArkTS Interoperability](source_en/FFI/cangjie-arkts.md)
+<!--DelEnd_sink-->
 - [Cross-Platform]()
     - [Cross-Platform](source_en/multiplatform/common_platform.md)
     - [Cangjie-Java Interoperability](source_en/multiplatform/cangjie-android-Java.md)
