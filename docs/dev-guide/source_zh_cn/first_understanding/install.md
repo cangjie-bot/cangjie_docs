@@ -17,7 +17,7 @@ Linux 版仓颉工具链的系统环境要求如下：
 | x86_64  | glibc 2.27，Linux Kernel 4.15 或更高版本，系统安装 libstdc++ 6.0.24 或更高版本 |
 | aarch64 | glibc 2.27，Linux Kernel 4.15 或更高版本，系统安装 libstdc++ 6.0.24 或更高版本 |
 
-由本工具链编译的可执行程序运行于 Linux 时，同样需要满足上述系统环境要求。运行环境的部署请参见[部署仓颉运行时](../deploy_and_run/runtime_deploy.md)章节。
+仓颉可执行程序的运行环境要求与工具链不同，请参见[部署仓颉运行时](../deploy_and_run/runtime_deploy.md)章节。
 
 除此之外，对于 Ubuntu 18.04，还需要安装相应的依赖软件包：
 
@@ -31,7 +31,7 @@ $ apt-get install binutils libc-dev libc++-dev libgcc-7-dev
 
 #### macOS
 
-macOS 版仓颉工具链支持在 macOS 12.0 及以上版本运行。本工具链编译的可执行程序运行于 macOS 时，同样要求 macOS 12.0 及以上版本。交叉编译至其他目标平台的运行要求请参见[交叉编译](../compile_and_build/cross_compilation.md)章节。
+macOS 版仓颉工具链支持在 macOS 12.0 及以上版本运行。交叉编译至其他目标平台的运行要求请参见[交叉编译](../compile_and_build/cross_compilation.md)章节。
 
 使用 macOS 版本前需要安装相应的依赖软件包，可以通过执行以下命令安装：
 
