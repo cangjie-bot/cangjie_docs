@@ -4,7 +4,7 @@ To ensure the Cangjie executable can run properly across different operating sys
 
 Installing the complete Cangjie toolchain includes both the Cangjie code compilation environment and the runtime installation (see the [Installing the Cangjie Toolchain](../first_understanding/install.md) section for details). If code compilation is not required and only the execution of binaries is needed, the runtime can be deployed independently in the environment.
 
-For executables produced by cross-compilation and running on other platforms, such as OpenHarmony, Android, or iOS, refer to the [Cross Compilation](../compile_and_build/cross_compilation.md) section and the documentation of the corresponding target platform. When an executable is compiled and run on the same platform (for example, compiled and run on Linux), its runtime requirements follow the platform support notes in the "Cangjie Programming Language Library API" manual, and some standard library capabilities may have additional runtime requirements.
+The runtime requirements of Cangjie executables follow the platform support notes in the "Cangjie Programming Language Library API" manual. Some standard library capabilities may have additional runtime requirements.
 
 This section describes the deployment of the Cangjie runtime.
 
