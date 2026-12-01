@@ -117,6 +117,9 @@
     - [注解](source_zh_cn/reflect_and_annotation/anno.md)
 - [跨语言互操作]()
     - [仓颉-C 互操作](source_zh_cn/FFI/cangjie-c.md)
+<!--Del_sink-->
+    - [仓颉-ArkTS 互操作](source_zh_cn/FFI/cangjie-arkts.md)
+<!--DelEnd_sink-->
 - [跨平台]()
     - [跨平台](source_zh_cn/multiplatform/common_platform.md)
     - [仓颉-Java 互操作](source_zh_cn/multiplatform/cangjie-android-Java.md)
