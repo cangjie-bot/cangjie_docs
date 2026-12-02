@@ -149,6 +149,59 @@ class 和 struct 的实例成员变量声明时不写 mode，它的 mode 由所�
 | `@ local!` | 只能是 `@ local!`，而且成员和值必须同为内部或同为外部 |
 | `@ local?` | 通常不允许赋值 |
 
+外部 `@ local!` 接口成员可以接收外部类值或接口值。该规则适用于 `item = value` 和 `this.item = value` 两种写法。下面的示例将类实例 `this` 赋给接口成员。
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+interface Item {}
+
+class Holder <: Item {
+    var item: Item
+
+    exclave init(this @ local!, item: Item @ local!) {
+        this.item = item
+    }
+
+    func storeSelf(this @ local!) {
+        item = this
+    }
+}
+
+class Empty <: Item {
+    exclave init(this @ local!) {}
+}
+
+main() {
+    let holder: Holder @ local! = Holder(Empty())
+    holder.storeSelf()
+}
+```
+
+将外部结构体值直接赋给外部接口成员会导致编译错误。
+
+<!-- compile.error -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+interface Item {}
+
+struct Value <: Item {}
+
+class Holder {
+    var item: Item
+
+    exclave init(this @ local!, item: Item @ local!) {
+        this.item = item
+    }
+
+    func store(this @ local!, value: Value @ local!) {
+        item = value // 错误，不能将结构体直接赋给外部接口成员。
+    }
+}
+```
+
 `@ local?` 的实例实际可能是非 local 的，也可能是 `@ local!` 的：前者的成员不能引用 local 对象，后者的成员必须是 local 对象。无论赋入哪种 mode 的值，都可能不满足其中一种情况，因此不允许赋值。
 
 构造函数、实例成员函数和终结器可以在参数列表开头用 `this @ mode` 指定 `this` 的 mode，具体语法见[构造 local 实例](#构造-local-实例)、[成员函数的 this mode](#成员函数的-this-mode)和[其他限制速查](#其他限制速查)。在 `this @ local?` 构造函数或终结器中，允许给 `this` 的成员赋数据类型相容、任意 mode 的值。
@@ -189,9 +242,75 @@ func fill(names: Array<String> @ local?, counts: Array<Int64> @ local?) {
 
 ### 返回值
 
-函数内部创建的非 `Copyable` local 值不能在函数返回后继续使用。外部 `@ local!` 参数及其成员属于调用者的 local region，可以作为 `@ local!` 返回值返回给调用者。需要返回函数中新建的 local 对象时，使用 [exclave](./exclave.md#返回-local-对象)。
+在函数 `f` 中，`return e` 必须同时满足以下两项要求。
 
-`@ local?` 的变量或参数可以接收 local 值和非 local 值，因此常用于只读取、不保存数据的函数参数：
+- `e` 的类型是 `f` 返回类型的子类型。
+- `e` 至少满足以下一个条件。
+    - 位于 [exclave](./exclave.md#返回-local-对象) 中。
+    - mode 为 `@ ~local`。
+    - mode 为 `@ local!`，且是外部值。
+    - mode 为 `@ local?`，且是参数或参数的字段，包括嵌套字段。
+    - 类型实现了 `Copyable`。
+
+`String @ local!` 参数和 `String @ ~local` 值都可以返回为 `String @ local?`。`exclave` 可以为调用者创建新的 local 字符串。即使 `Int64 @ local!` 等 `Copyable` 值是在函数内部创建的，也可以按原类型和 mode 返回。
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+func fromParameter(s: String @ local!): String @ local? {
+    return s
+}
+
+func fromExclave(): String @ local! {
+    exclave { "new local" }
+}
+
+func fromPlain(): String @ local? {
+    let s: String = "plain"
+    return s
+}
+
+func localNumber(): Int64 @ local! {
+    let n: Int64 @ local! = 42
+    return n
+}
+
+main() {
+    let local: String @ local! = "parameter"
+    println(fromParameter(local))
+    println(fromExclave())
+    println(fromPlain())
+    println(localNumber())
+}
+```
+
+运行结果如下。
+
+```text
+parameter
+new local
+plain
+42
+```
+
+将内部 `String @ local!` 值返回为其父类型 `String @ local?` 时，仍不满足第二项要求。声明返回 `String` 的函数返回 `Bool` 时，不满足子类型要求。
+
+<!-- compile.error -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+func fromInternal(): String @ local? {
+    let s: String @ local! = "internal"
+    return s // 错误，s 属于当前函数。
+}
+
+func wrongType(flag: Bool): String {
+    return flag // 错误，Bool 不能作为 String 返回。
+}
+```
+
+`@ local?` 的变量或参数可以接收 local 值和非 local 值，但是 `@ local?`的对象的非 `Copyable` 字段不能修改，因此常用于只读取、不保存数据的函数参数：
 
 <!-- verify -->
 <!-- cfg="--experimental --enable-local-mode" -->
@@ -241,10 +360,23 @@ func identity(s: String @ local?): String @ local? {
     s
 }
 
+struct Text {
+    let value: String = "nested"
+}
+
+struct Message {
+    let text: Text = Text()
+}
+
+func messageText(message: Message @ local?): String @ local? {
+    message.text.value
+}
+
 main() {
     let local: String @ local! = "local"
     println(identity(local))
     println(identity("plain"))
+    println(messageText(Message()))
 }
 ```
 
@@ -253,6 +385,7 @@ main() {
 ```text
 local
 plain
+nested
 ```
 
 数组元素不在此列；`@ local?` 局部变量也不能这样返回，因为它可能引用本函数创建的 local 对象：

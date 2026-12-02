@@ -72,7 +72,9 @@ The output is:
 2
 ```
 
-Outside an exclave, a `Copyable` value of `@ local!` or `@ local?` cannot be returned directly as an interface type; copy it to a `@ ~local` variable first and then return it. The following functions receive values of the two modes respectively, copy them to ordinary `Int64` values, and return them as the `ToString` interface:
+Outside an exclave, a `Copyable` value of any local mode can be returned directly as interface of any mode if the value’s type implements that interface. When the interface has `@ local!` mode, the compiler boxes the `Copyable` value on the caller's region and then returns it.
+
+The following example shows both ways to return `Int64` values of modes `@ local!` and `@ local?`: copy them to ordinary `Int64` values and return them as `ToString`, or return them directly as `ToString @ local?`:
 
 <!-- verify -->
 <!-- cfg="--experimental --enable-local-mode" -->
@@ -88,16 +90,28 @@ func fromMaybe(n: Int64 @ local?): ToString {
     plain
 }
 
+func directFromLocal(n: Int64 @ local!): ToString @ local? {
+    n
+}
+
+func directFromMaybe(n: Int64 @ local?): ToString @ local? {
+    n
+}
+
 main() {
     let n: Int64 @ local! = 42
     println(fromLocal(n).toString())
     println(fromMaybe(n).toString())
+    println(directFromLocal(n).toString())
+    println(directFromMaybe(n).toString())
 }
 ```
 
 The output is:
 
 ```text
+42
+42
 42
 42
 ```

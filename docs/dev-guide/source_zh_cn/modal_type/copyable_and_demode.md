@@ -72,7 +72,9 @@ main() {
 2
 ```
 
-在 exclave 之外，`@ local!` 或 `@ local?` 的 `Copyable` 值不能直接作为接口类型返回，需要先复制到 `@ ~local` 变量再返回。下面分别接收两种 mode 的值，复制为普通 `Int64` 后以 `ToString` 接口返回：
+在 exclave 之外，只要 `Copyable` 值的类型实现了返回接口，任意 local mode 的 `Copyable` 值都可以直接返回为任意 mode 的接口。当接口的 mode 为 `@ local!` 时，编译器会在调用者的 region 中把该 `Copyable` 值装箱后再返回。
+
+下面分别用两种方式返回 `@ local!` 和 `@ local?` 的 `Int64` 值：先复制为普通 `Int64` 再返回为 `ToString`，以及直接返回为 `ToString @ local?`：
 
 <!-- verify -->
 <!-- cfg="--experimental --enable-local-mode" -->
@@ -88,16 +90,28 @@ func fromMaybe(n: Int64 @ local?): ToString {
     plain
 }
 
+func directFromLocal(n: Int64 @ local!): ToString @ local? {
+    n
+}
+
+func directFromMaybe(n: Int64 @ local?): ToString @ local? {
+    n
+}
+
 main() {
     let n: Int64 @ local! = 42
     println(fromLocal(n).toString())
     println(fromMaybe(n).toString())
+    println(directFromLocal(n).toString())
+    println(directFromMaybe(n).toString())
 }
 ```
 
 执行结果为：
 
 ```text
+42
+42
 42
 42
 ```
