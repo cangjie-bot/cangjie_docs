@@ -313,6 +313,10 @@ Runtime failures across the boundary fall into two categories:
 - When the type or value of a cross-boundary value cannot be converted, `std.core`'s `ExternConversionException` is thrown. `std.core` is imported implicitly by the compiler, so this type needs no explicit import. The exception message distinguishes "type mismatch" from "invalid value" (integer out of range, non-integer value for an integer type, invalid code point, and so on) and gives the expected type and the actual type or value.
 - When ArkTS throws an exception, when a target member or variable does not exist, or when the declared return type is `Nothing` and the target returns, `ForeignRuntimeException` is thrown; the interoperability library's own external error code `34300002` is converted to this exception as well. This type is provided by the `arkts.lang` package, so catching it requires `import arkts.lang.*` in the source file.
 
+> **NOTE:**
+>
+> On OpenHarmony, `ExternConversionException` is provided by a standard library built with the ArkTS interop condition (`arkts_interop=on`). With a standard library built without it, the compiler reports `sema_arkts_foreign_runtime_unavailable` when generating conversion code.
+
 A module loading failure belongs to neither category: the `BusinessException` raised by `requireArkModule` (for example `34300006` when the module name does not exist) happens before any conversion and is rethrown as is, so neither `catch` below handles it.
 
 When a Cangjie exception crosses the boundary into ArkTS, the interoperability library wraps it as an ArkTS-side error whose `message` contains the Cangjie exception type and information.
@@ -347,6 +351,8 @@ Compiling code that contains `@ArkTS` declarations requires the `--experimental`
 Beyond the compile-time switch, running the application also needs a matching system API level. Calling ArkTS from Cangjie loads the ArkTS module through `JSContext.requireArkModule`, which is available from API 23 onward, so an application that only calls ArkTS must target API 23 or later. Entries that are only exported for ArkTS to call are not subject to this limit: the export direction uses `JSModule.registerFunc`, which is available from API 22 onward.
 
 It also requires an SDK whose compiler was built with the ArkTS interoperability capability. That capability is decided at compiler build time by the `CANGJIE_ENABLE_ARKTS_INTEROP` switch and is off by default; a compiler built without it treats `@ArkTS` and the other annotations as ordinary macro names even with `--experimental` and an OHOS target, so it cannot compile interoperability declarations. Use the compiler shipped with the HarmonyOS SDK, which has the capability enabled.
+
+The compiler and the standard library are separate switches. Building the standard library also requires the ArkTS interop condition (for example `--build-args "--cfg=arkts_interop=on"`). Otherwise `std.core` does not provide `ExternConversionException`, and the generated `@ArkTS` conversion code is rejected with `sema_arkts_foreign_runtime_unavailable`. Both are required for the interoperability declarations to compile completely on OHOS.
 
 The capability depends on two language support packages, `arkts.lang` and `cj_arkts_context_v1`, which must be provided along with the project:
 
