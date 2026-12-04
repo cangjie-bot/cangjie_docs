@@ -315,6 +315,10 @@ public func welcome(): Unit {
 - 跨边界值的类型或取值无法转换时，抛出 `std.core` 的 `ExternConversionException`。`std.core` 由编译器隐式导入，因此该类型无需显式 import。异常信息区分“类型不匹配”与“取值非法”（整数越界、整型收到非整数值、非法码点等），并给出期望类型与实际的类型或值。
 - ArkTS 侧抛出异常、目标成员或变量不存在、声明返回类型为 `Nothing` 且目标返回时，抛出 `ForeignRuntimeException`；互操作库自身的外部错误码 `34300002` 同样转换为该异常。该类型由 `arkts.lang` 包提供，捕获它需要在源文件中 `import arkts.lang.*`。
 
+> **注意**：
+>
+> 在 OpenHarmony 上，`ExternConversionException` 由启用了 ArkTS 互操作构建条件（`arkts_interop=on`）的标准库提供；使用未启用该条件的标准库时，编译器生成转换代码会报 `sema_arkts_foreign_runtime_unavailable`。
+
 模块加载失败不属于上述两类：`requireArkModule` 抛出的 `BusinessException`（如模块名不存在时的 `34300006`）在转换之前就发生，会原样抛出，不会被下面两个 `catch` 捕获。
 
 仓颉侧抛出的异常跨边界传入 ArkTS 侧时，由互操作库包装为 ArkTS 侧的错误，`message` 含仓颉异常类型与信息。
@@ -349,6 +353,8 @@ func safeParse(text: String): Option<Int32> {
 除编译开关外，运行应用还需要对应的系统 API 级别。仓颉调用 ArkTS 时，加载 ArkTS 模块依赖 `JSContext.requireArkModule`，该接口从 API 23 开始提供。因此只要用到调用 ArkTS 的方向，应用的 API 级别就不能低于 23。只导出供 ArkTS 调用的入口不受此限制：导出方向使用 `JSModule.registerFunc`，该接口从 API 22 开始提供。
 
 此外还需要使用启用了 ArkTS 互操作能力的 SDK。该能力在构建编译器时通过 `CANGJIE_ENABLE_ARKTS_INTEROP` 开关决定，默认关闭；未启用该能力的编译器即使收到 `--experimental` 和 OHOS 目标，也只会把 `@ArkTS` 等注解当作普通宏名，无法编译互操作声明。请使用随 HarmonyOS SDK 提供的、已开启该能力的编译器。
+
+编译器和标准库是两个独立的开关。构建标准库时还需要开启 ArkTS 互操作构建条件（例如 `--build-args "--cfg=arkts_interop=on"`）；否则 `std.core` 不提供 `ExternConversionException`，生成的 `@ArkTS` 转换代码会被拒绝并报 `sema_arkts_foreign_runtime_unavailable`。两者都开启后，OHOS 上的互操作声明才能完整编译。
 
 该能力依赖两个语言支撑包 `arkts.lang` 与 `cj_arkts_context_v1`，需随工程一同提供：
 
