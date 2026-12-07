@@ -149,6 +149,59 @@ For instance member variables of non-`Copyable` types, the assignment rules are 
 | `@ local!` | Only `@ local!`, and the member and the value must both be internal or both be external |
 | `@ local?` | Assignment is generally not allowed |
 
+An external `@ local!` interface member can receive an external class or interface value. This applies to both `item = value` and `this.item = value`. In the following example, `this` refers to a class instance.
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+interface Item {}
+
+class Holder <: Item {
+    var item: Item
+
+    exclave init(this @ local!, item: Item @ local!) {
+        this.item = item
+    }
+
+    func storeSelf(this @ local!) {
+        item = this
+    }
+}
+
+class Empty <: Item {
+    exclave init(this @ local!) {}
+}
+
+main() {
+    let holder: Holder @ local! = Holder(Empty())
+    holder.storeSelf()
+}
+```
+
+Assigning an external struct value directly to an external interface member is a compile-time error.
+
+<!-- compile.error -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+interface Item {}
+
+struct Value <: Item {}
+
+class Holder {
+    var item: Item
+
+    exclave init(this @ local!, item: Item @ local!) {
+        this.item = item
+    }
+
+    func store(this @ local!, value: Value @ local!) {
+        item = value // Error: assigning a struct to an external interface member.
+    }
+}
+```
+
 A `@ local?` instance may actually be non-local, or it may be `@ local!`: the members of the former must not reference local objects, while the members of the latter must be local objects. Whatever the mode of the assigned value, it may violate one of the two cases, so assignment is not allowed.
 
 Constructors, instance member functions, and finalizers can specify the mode of `this` with a `this` mode specifier, `this @ mode`, at the beginning of the parameter list. For the syntax, see [Constructing Local Instances](#constructing-local-instances), [The this Mode of Member Functions](#the-this-mode-of-member-functions), and [Quick Reference for Other Restrictions](#quick-reference-for-other-restrictions). In a `this @ local?` constructor or a finalizer, the members of `this` can be assigned values of compatible data types in any mode.
@@ -189,9 +242,75 @@ func fill(names: Array<String> @ local?, counts: Array<Int64> @ local?) {
 
 ### Return Values
 
-Non-`Copyable` local values created inside a function cannot be used after the function returns. External `@ local!` parameters and their members belong to the caller's local region and can be returned to the caller as `@ local!` return values. To return a local object newly created in the function, use [exclave](./exclave.md#returning-local-objects).
+In function `f`, the `return e` expression must satisfy both of the following:
 
-A `@ local?` variable or parameter can receive both local and non-local values, so it is often used for function parameters that only read data without storing it:
+- The type of `e` is a subtype of the return type of `f`,
+- `e` must satisfy either of the following:
+    - `e` is inside `exclave` (see [exclave](./exclave.md#returning-local-objects)),
+    - `e` has mode `@~local`,
+    - `e` has mode `@local!` and is external,
+    - `e` has mode `@local?` and is a parameter or a possibly nested field of parameter,
+    - the type of `e` implements `Copyable`.
+
+A `String @ local!` parameter and a `String @ ~local` value can both be returned as `String @ local?`. An `exclave` can create a new local string for the caller. A `Copyable` value such as `Int64 @ local!` can be returned with the same type and mode even when it was created inside the function.
+
+<!-- verify -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+func fromParameter(s: String @ local!): String @ local? {
+    return s
+}
+
+func fromExclave(): String @ local! {
+    exclave { "new local" }
+}
+
+func fromPlain(): String @ local? {
+    let s: String = "plain"
+    return s
+}
+
+func localNumber(): Int64 @ local! {
+    let n: Int64 @ local! = 42
+    return n
+}
+
+main() {
+    let local: String @ local! = "parameter"
+    println(fromParameter(local))
+    println(fromExclave())
+    println(fromPlain())
+    println(localNumber())
+}
+```
+
+The output is:
+
+```text
+parameter
+new local
+plain
+42
+```
+
+An internal `String @ local!` still fails the second requirement when the declared return type is its supertype `String @ local?`. Returning a `Bool` from a function declared to return `String` fails the subtype requirement.
+
+<!-- compile.error -->
+<!-- cfg="--experimental --enable-local-mode" -->
+
+```cangjie
+func fromInternal(): String @ local? {
+    let s: String @ local! = "internal"
+    return s // Error: s belongs to the current function.
+}
+
+func wrongType(flag: Bool): String {
+    return flag // Error: Bool cannot be returned as String.
+}
+```
+
+A `@ local?` variable or parameter can receive both local and non-local values, but it is disallowed to assign to its non-`Copyable` field. So it is often used for function parameters that only read data without storing it:
 
 <!-- verify -->
 <!-- cfg="--experimental --enable-local-mode" -->
@@ -241,10 +360,23 @@ func identity(s: String @ local?): String @ local? {
     s
 }
 
+struct Text {
+    let value: String = "nested"
+}
+
+struct Message {
+    let text: Text = Text()
+}
+
+func messageText(message: Message @ local?): String @ local? {
+    message.text.value
+}
+
 main() {
     let local: String @ local! = "local"
     println(identity(local))
     println(identity("plain"))
+    println(messageText(Message()))
 }
 ```
 
@@ -253,6 +385,7 @@ The output is:
 ```text
 local
 plain
+nested
 ```
 
 Array elements are not included. A `@ local?` local variable cannot be returned this way either, because it may reference a local object created in this function:
