@@ -1938,7 +1938,9 @@ The configuration file format is as follows:
 The configuration content is described as follows:
 
 - `repository.home` is used to configure the central repository URL and the user's personal token. The `cjpm` tool interacts with the central repository address specified in the `registry` field, and all interaction requests will include the user's token information for authentication.
-- `repository.cache` is used to configure the local path for storing source code modules downloaded from the central repository or Git. Environment variables can be used to configure field values, refer to [Environment Variable Configuration](#environment-variable-configuration). If not configured, it defaults to the `.cjpm` directory in the user's home directory. Once the local path is determined, Git source code modules are downloaded to the `git` subdirectory under this path. Central repository source code modules are downloaded to the `repository/source` subdirectory under this path.
+- `repository.cache` specifies the local cache path, which defaults to `.cjpm` in the user's home directory. You can use environment variables in the path as described in [Environment Variable Configuration](#environment-variable-configuration). The following directories are relative to the cache path.
+    - `git` stores source modules downloaded from Git repositories.
+    - `repository/<key>-<urlhash>/index` and `repository/<key>-<urlhash>/source` store the registry index and package source code, respectively. `<key>` is the registry configuration name, currently `home`. `<urlhash>` is the hash of the registry URL with one optional trailing slash removed.
 - `global.strict-tls` is used to configure the TLS certificate verification method. The default is normal verification; when set to `false`, certificate verification is disabled.
 
 ## Configuration and Cache Directories
