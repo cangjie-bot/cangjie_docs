@@ -24,6 +24,14 @@ When building with cjpm, add the two options to the `compile-option` field in `c
 
 Local mode is enabled only through the experimental cjc compilation options; cjpm has no separate configuration item for it. The local semantic rules and the `Copyable` restrictions described in this chapter take effect and are checked only when local mode is enabled.
 
+> **Note:**
+>
+> `--enable-local-mode` cannot be used together with the following features:
+>
+> - **Cross-platform (CJMP)** (`--common-part-cjo` or `--output-type=chir` compilation modes), see [Cross-Platform](../multiplatform/common_platform.md)
+> - **Incremental compilation** (`--incremental-compile`)
+> - **mock** (`--mock=on`, `--mock=runtime-error`). Test mode enables mock implicitly; to use local mode in test code, add `--mock=off`.
+
 When local mode is not enabled:
 
 - `exclave` and `demode` are ordinary identifiers, and existing variables, functions, and other declarations with these names are not affected.
