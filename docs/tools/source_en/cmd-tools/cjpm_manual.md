@@ -779,7 +779,7 @@ The `install` command installs a Cangjie project. It first compiles the project 
 - `--git <value>`: Specifies the Git URL of the project to install.
 - `--branch <value>`: Specifies the Git branch to install.
 - `--tag <value>`: Specifies the Git tag to install.
-- `--commit <value>`: Specifies the Git commit ID to install.
+- `--commit <value>`: Specifies the Git commit to install. Use the full commit ID consisting of 40 or 64 hexadecimal characters (`0-9`, `a-f`, `A-F`).
 - `-j, --jobs <N>`: Specifies the maximum number of parallel compilation jobs. The final maximum concurrency is the minimum of `N` and `2 × CPU cores`.
 - `--cfg`: Allows passing custom `cfg` options from `cjpm.toml`.
 - `--target-dir <value>`: Specifies the output directory for compilation artifacts.
@@ -794,6 +794,7 @@ Notes on `install`:
 - Two installation methods: local project (via `--path`) and Git project (via `--git`). Only one can be configured; otherwise, `install` will error. If neither is specified, the current directory's local project is installed by default.
 - Incremental compilation is enabled by default.
 - Git-related options (`--branch`, `--tag`, `--commit`) are ignored unless `--git` is specified. Priority: `--commit` > `--branch` > `--tag`.
+- Branch and tag names must be nonempty, must not start with a hyphen (`-`), and must follow Git reference naming rules for branches and tags, respectively.
 - Existing executables with the same name will be replaced.
 - Executables are installed to `root/bin`, where `root` is the specified or default installation path.
 - Dynamic library dependencies are installed to `root/libs`, organized by program name. Add the corresponding directory to `LD_LIBRARY_PATH` (Linux), `PATH` (Windows), or `DYLD_FALLBACK_LIBRARY_PATH` (macOS) for usage.
@@ -1250,13 +1251,19 @@ After configuring the main module's `cjpm.toml` as follows, the `pro0` and `pro1
   pro1 = { path = "./pro1" }
 ```
 
-To specify a remote `git` dependency, use the `git` field, which must contain a valid `url` in any format supported by `git`. To configure a `git` dependency, at most one `branch`, `tag`, or `commitId` field can be included to select a specific branch, tag, or commit hash, respectively. If multiple such fields are configured, only the highest-priority configuration will take effect, with the priority order being `commitId` > `branch` > `tag`. For example, after configuring as follows, the `pro0` and `pro1` modules from the specified `git` repository can be used in the source code:
+To specify a remote `git` dependency, use the `git` field, which must contain a valid `url` in any format supported by `git`. To configure a `git` dependency, at most one `branch`, `tag`, or `commitId` field can be included to select a specific branch, tag, or commit hash, respectively. If multiple such fields are configured, only the highest-priority configuration will take effect, with the priority order being `commitId` > `branch` > `tag`.
+
+`commitId` must be a full commit ID consisting of 40 or 64 hexadecimal characters (`0-9`, `a-f`, `A-F`). Abbreviated IDs are not supported.
+
+For example, after configuring as follows, the `pro0` and `pro1` modules from the specified `git` repository can be used in the source code:
 
 ```text
 [dependencies]
   pro0 = { git = "https://github.com/example", tag = "v1.0.0"}
   pro1 = { git = "https://gitee.com/example", branch = "dev"}
 ```
+
+Branch and tag names must be nonempty, must not start with a hyphen (`-`), and must follow Git reference naming rules for branches and tags, respectively.
 
 In this case, `cjpm` will download the latest version of the corresponding repository and save the current `commit-hash` in the `cjpm.lock` file. All subsequent `cjpm` calls will use the saved version until `cjpm update` is executed. For the Git dependency format in the lock file, see [Lock File Description](#lock-file-description).
 

@@ -849,7 +849,7 @@ target
 - `--git <value>` 用于指定 `git` 安装的项目 `url`。
 - `--branch <value>` 用于指定 `git` 安装的项目分支。
 - `--tag <value>` 用于指定 `git` 安装的项目 `tag`。
-- `--commit <value>` 用于指定 `git` 安装的项目 `commit ID`。
+- `--commit <value>` 用于指定要安装的 Git 提交。请填写完整的提交 ID，由 40 或 64 个十六进制字符（`0-9`、`a-f`、`A-F`）组成。
 - `-j, --jobs <N>` 用于指定并行编译的最大并发数，最终的最大并发数取 `N` 和 `2倍 CPU 核数` 的最小值。
 - `--cfg` 指定后，能够透传 `cjpm.toml` 中的自定义 `cfg` 选项。
 - `--target-dir <value>` 用于指定编译产物的存放路径。
@@ -864,6 +864,7 @@ target
 - `install` 共有三种安装方式：安装本地项目（通过 `--path` 配置项目路径），安装 `git` 项目（通过 `--git` 配置项目 `url`）和安装中心仓项目（通过 `[org::]name-version` 配置组织名、模块名和版本号）。这三种安装方式至多只能配置一种，否则 `install` 将报错。任意一种均未配置时，默认安装当前目录下的本地项目。
 - `install` 编译项目时，默认开启增量编译。
 - `git` 相关配置仅在配置 `--git` 后生效，否则会被忽略，包括 `--branch`, `--tag` 和 `--commit`。当配置多个 `git` 相关配置时，仅会生效优先级更高的配置，优先级排序为 `--commit` > `--branch` > `--tag`。
+- 分支名和标签名不能为空，不能以连字符（`-`）开头，并须分别符合 Git 的分支和标签引用命名规则。
 - 若已存在同名可执行文件被安装，则原来的文件将被替换。
 - 假设安装路径为 `root`（`root` 为配置的安装路径，不配置则为默认路径），则可执行文件将被安装于 `root/bin`。
 - 若项目存在动态库依赖，可执行程序所需动态库会被安装到 `root/libs`，按程序名分隔为若干目录，开发者需要将对应目录加入相应路径（`Linux` 中为 `LD_LIBRARY_PATH`，`Windows` 中为 `PATH`，`macOS` 中为 `DYLD_FALLBACK_LIBRARY_PATH`）方可使用。
@@ -1469,13 +1470,19 @@ abc = { path = "libs" }
   pro1 = { path = "./pro1" }
 ```
 
-要指定远程 `git` 依赖项，请使用 `git` 字段，并且它必须包含 `git` 支持的任何格式的有效 `url`。要配置 `git` 依赖关系，最多可以有一个 `branch`、`tag` 和 `commitId` 字段，这些字段允许分别选择特定的分支、标记或提交哈希，若配置多个此类字段则仅会生效优先级最高的配置，优先级顺序为 `commitId` > `branch` > `tag`。例如，进行如下配置后，即可在源码中使用特定 `git` 仓库地址的 `pro0` 和 `pro1` 模块：
+要指定远程 `git` 依赖项，请使用 `git` 字段，并且它必须包含 `git` 支持的任何格式的有效 `url`。要配置 `git` 依赖关系，最多可以有一个 `branch`、`tag` 和 `commitId` 字段，这些字段允许分别选择特定的分支、标记或提交哈希，若配置多个此类字段则仅会生效优先级最高的配置，优先级顺序为 `commitId` > `branch` > `tag`。
+
+`commitId` 必须是完整的提交 ID，由 40 或 64 个十六进制字符（`0-9`、`a-f`、`A-F`）组成。不支持缩写。
+
+例如，进行如下配置后，即可在源码中使用特定 `git` 仓库地址的 `pro0` 和 `pro1` 模块：
 
 ```text
 [dependencies]
   pro0 = { git = "https://github.com/example", tag = "v1.0.0"}
   pro1 = { git = "https://gitee.com/example", branch = "dev"}
 ```
+
+分支名和标签名不能为空，不能以连字符（`-`）开头，并须分别符合 Git 的分支和标签引用命名规则。
 
 在这种情况下，`cjpm` 将下载对应存储库的最新版本，并将当前 `commit-hash` 保存在 `cjpm.lock` 文件中。所有后续的 `cjpm` 调用都将使用保存的版本，直到使用 `cjpm update`。锁文件中 Git 依赖的记录方式请参见[锁文件说明](#锁文件说明)。
 
