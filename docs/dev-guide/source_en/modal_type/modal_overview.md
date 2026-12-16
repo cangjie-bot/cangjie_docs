@@ -30,7 +30,7 @@ Local mode is enabled only through the experimental cjc compilation options; cjp
 >
 > - **Cross-platform (CJMP)** (`--common-part-cjo` or `--output-type=chir` compilation modes), see [Cross-Platform](../multiplatform/common_platform.md)
 > - **Incremental compilation** (`--incremental-compile`)
-> - **mock** (`--mock=on`, `--mock=runtime-error`). Test mode enables mock implicitly; to use local mode in test code, add `--mock=off`.
+> - **mock** (`--mock=on`, `--mock=runtime-error`). When using cjc test mode directly without an explicit mock setting, mock is enabled implicitly; to use local mode in test code, pass `--mock=off` to cjc. When using cjpm, set `mock = "off"` in `[profile.test.build]` or `[profile.bench.build]` in `cjpm.toml` for `cjpm test` or `cjpm bench`, respectively.
 
 When local mode is not enabled:
 

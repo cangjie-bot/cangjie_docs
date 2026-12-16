@@ -30,7 +30,7 @@ local mode 统一使用 cjc 的实验性编译选项，cjpm 没有单独的 loca
 >
 > - **跨平台（CJMP）**（`--common-part-cjo` 或 `--output-type=chir` 编译方式），参见[跨平台](../multiplatform/common_platform.md)
 > - **增量编译**（`--incremental-compile`）
-> - **mock**（`--mock=on`、`--mock=runtime-error`）。测试模式会隐式开启 mock，如果需要在测试代码中使用 local mode，可以加上 `--mock=off`。
+> - **mock**（`--mock=on`、`--mock=runtime-error`）。直接使用 cjc 测试模式且未显式设置 mock 时，会隐式开启 mock；如果需要在测试代码中使用 local mode，可以向 cjc 传入 `--mock=off`。使用 cjpm 时，通过 `cjpm.toml` 的 `[profile.test.build]` 或 `[profile.bench.build]` 设置 `mock = "off"`，分别用于 `cjpm test` 或 `cjpm bench`。
 
 未开启 local mode 时：
 
