@@ -2223,7 +2223,9 @@ dependencies = ["mock", "org::core"]
 配置内容说明如下：
 
 - `repository.home` 用于配置中心仓 url 和用户的个人 token，`cjpm` 会与 `registry` 字段中的中心仓地址进行交互，交互请求中会附带用户 token 信息。
-- `repository.cache` 用于配置存放从中心仓和 git 下载的源码模块的本地路径，可以用环境变量配置字段值，参考[环境变量配置](#环境变量配置)，不配置时默认为用户空间目录下的 `.cjpm` 目录。确定本地路径后，git 源码模块会下载到该路径的 `git` 目录下，中心仓源码模块会下载到 `repository/source` 目录下。
+- `repository.cache` 用于配置本地缓存路径。字段值可以使用环境变量，参见[环境变量配置](#环境变量配置)。默认路径为用户主目录下的 `.cjpm`。各类缓存相对于该路径的存放位置如下。
+    - `git` 存放从 Git 仓库下载的源码模块。
+    - `repository/<key>-<urlhash>/index` 和 `repository/<key>-<urlhash>/source` 分别存放中心仓的制品索引和源码。`<key>` 为仓库配置名，当前为 `home`。`<urlhash>` 是仓库地址的哈希值。如果地址以 `/` 结尾，`cjpm` 会先去掉末尾的一个 `/` 再计算哈希值。
 - `global.strict-tls` 用于配置 TLS 证书验证方式，默认为正常验证方式，配置为 `false` 时会禁用证书验证。
 
 ## 配置和缓存文件夹
