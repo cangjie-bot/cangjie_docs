@@ -24,6 +24,14 @@ cjc --experimental --enable-local-mode main.cj -o main
 
 local mode 统一使用 cjc 的实验性编译选项，cjpm 没有单独的 local mode 配置项。本章介绍的 local 语义规则及 `Copyable` 限制只在开启 local mode 后生效并进行检查。
 
+> **注意：**
+>
+> `--enable-local-mode` 不能与以下功能同时使用：
+>
+> - **跨平台（CJMP）**（`--common-part-cjo` 或 `--output-type=chir` 编译方式），参见[跨平台](../multiplatform/common_platform.md)
+> - **增量编译**（`--incremental-compile`）
+> - **mock**（`--mock=on`、`--mock=runtime-error`）。直接使用 cjc 测试模式且未显式设置 mock 时，会隐式开启 mock；如果需要在测试代码中使用 local mode，可以向 cjc 传入 `--mock=off`。使用 cjpm 时，通过 `cjpm.toml` 的 `[profile.test.build]` 或 `[profile.bench.build]` 设置 `mock = "off"`，分别用于 `cjpm test` 或 `cjpm bench`。
+
 未开启 local mode 时：
 
 - `exclave`、`demode` 是普通标识符，已有代码中同名的变量、函数等不受影响。

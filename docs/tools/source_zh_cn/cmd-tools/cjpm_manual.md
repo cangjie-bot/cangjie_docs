@@ -295,6 +295,7 @@ cjpm tree success
 > - `-i, --incremental` 选项目前仅支持基于源码的增量分析。如果导入的库内容有变更，需要开发者重新使用全量方式构建。
 > - 以 `_test.cj` 结尾的源码文件和普通源码文件内的测试用例在 `build` 阶段会被忽略，其余涉及编译的命令 `(run/install/bundle)` 在编译阶段也会忽略上述文件。
 > - 指定 `--compat-version <value>` 后，本次构建依赖图内的所有源码包（包括工作空间各成员模块、源码依赖模块、宏包，以及交叉编译场景下在宿主平台编译的任务）均使用同一取值调用 `cjc` 编译。`bin-dependencies` 引入的 `cjo`、静态库、动态库等二进制依赖的兼容版本在其构建时已确定，不受该选项影响。构建脚本 `build.cj` 本体及其脚本依赖的编译和依赖扫描不携带该选项。兼容模式的具体行为请参见《仓颉编程语言开发指南》的[编译选项](../../../dev-guide/source_zh_cn/Appendix/compile_options.md)章节中 `--compat-version` 的说明。
+> - 开启 local mode（在 `compile-option` 或 `override-compile-option` 中写入 `--experimental --enable-local-mode`）后，不能同时使用以下功能：CJMP；透传给 cjc 的函数粒度增量编译选项 `--incremental-compile`；mock（`on` 或 `runtime-error`）。未显式配置 mock 时，`cjpm test` 在项目使用 mock 时选择 `on`，否则选择 `off`；`cjpm bench` 选择 `runtime-error`。如需关闭 mock，可在 `cjpm.toml` 的 `[profile.test.build]`（用于 `cjpm test`）或 `[profile.bench.build]`（用于 `cjpm bench`）中设置 `mock = "off"`。`cjpm test` 不支持 `--mock` 命令行选项。上述增量编译限制不涉及 cjpm 的 `-i, --incremental` 包级增量编译。关于 local mode 的详细介绍，请参见《仓颉编程语言开发指南》的[模态类型概述](../../../dev-guide/source_zh_cn/modal_type/modal_overview.md)。
 > - `cjpm` 仅校验 `--compat-version` 的取值是否符合 `major.minor` 格式，未提供取值或格式不符时报错。受支持的兼容版本由 `cjc` 决定，取值不受支持时由 `cjc` 报错。未指定该选项时，`cjpm` 不会向 `cjc` 传递该选项，按当前 SDK 版本的行为编译。
 > - `--compat-version` 可以重复指定，取值相同时视为指定一次，取值不同时报错 `Error: the '--compat-version' option is specified with different values '1.3' and '1.4'`。
 
@@ -1811,7 +1812,7 @@ PATH = { value = "/usr/bin", splice-type = "prepend" }
 
 - `compile-option` 是一个包含附加 `cjc` 编译选项的字符串。为顶级 `compile-option` 字段做补充
 - `lto` 指定是否开启 `LTO` 优化编译模式，该值可为 `thin` 或 `full` ，该功能仅支持编译目标为 `Linux/OpenHarmony/Android/iOS` 平台的场景
-- `mock` 显式设置 `mock` 模式，可能的选项：`on`、`off`、`runtime-error` 。对 `test` / `build` 子命令默认值为 `on`，对于 `bench` 子命令默认值为 `runtime-error`
+- `mock` 显式设置 `mock` 模式，可能的选项：`on`、`off`、`runtime-error`。未配置时，`cjpm test` 在项目使用 mock 时选择 `on`，否则选择 `off`。`cjpm bench` 使用 `[profile.bench.build]` 中的同名配置，未配置时选择 `runtime-error`
 
 #### profile.test.env
 
