@@ -24,6 +24,10 @@ interface I { // 'open' modifier is optional.
 
 接口使用关键字 `interface` 声明，其后是接口的标识符 `I` 和接口的成员。接口成员可被 `open` 修饰符修饰，并且 `open` 修饰符是可选的。
 
+> **注意：**
+>
+> `interface` 定义体中的成员应使用换行或分号分隔，建议每个成员独占一行。
+
 当接口 `I` 声明了一个成员函数 `f` 之后，要为一个类型实现 `I` 时，就必须在该类型中实现一个对应的 `f` 函数。
 
 因为 `interface` 默认具有 `open` 语义，所以 `interface` 定义时的 `open` 修饰符是可选的。

@@ -127,6 +127,10 @@ var cnt = 0 // identifier
 var bcnt = 0 // string
 ```
 
+> **Note:**
+>
+> The bracketed attribute value list of `@Attribute` cannot be omitted, and empty slots are not allowed in the list (e.g., `@Attribute[a,,b]`). Always provide a complete attribute value list without empty slots.
+
 Additionally, the standard library `std.ast` package provides the `getAttrs()` method to retrieve a node's attributes and the `hasAttr(attrs: String)` method to check whether a node has a specific attribute. Here is a concrete example.
 
 Macro definition:

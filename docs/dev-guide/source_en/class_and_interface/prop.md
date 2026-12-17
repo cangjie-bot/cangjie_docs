@@ -99,6 +99,10 @@ class Foo {
 
 Note that accessing the property itself within its getter or setter constitutes a recursive call, which, like function calls, may lead to infinite loops.
 
+> **Note:**
+>
+> The accessors of a `prop` should be separated by newlines or semicolons; it is recommended to put each accessor on its own line.
+
 ### Modifiers
 
 Modifiers can be declared before `prop`.

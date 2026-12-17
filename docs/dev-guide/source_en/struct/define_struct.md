@@ -24,7 +24,8 @@ The above example defines a `struct` type named `Rectangle`, which has two membe
 
 > **Note:**
 >
-> `struct` can only be defined at the top-level scope of a source file.
+> - `struct` can only be defined at the top-level scope of a source file.
+> - Members in a `struct` body should be separated by newlines or semicolons; it is recommended to put each member on its own line.
 
 ## struct Member Variables
 
@@ -45,7 +46,7 @@ struct Rectangle {
 
 `struct` supports defining static initializers, which initialize static member variables through assignment expressions within the static initializer.
 
-A static initializer begins with the keyword combination `static init`, followed by a parameterless parameter list and a function body, and cannot be modified by access modifiers. The function body must complete the initialization of all uninitialized static member variables; otherwise, a compilation error will occur.
+A static initializer begins with the keyword combination `static init`, followed by a parameterless parameter list and a function body, and cannot be modified by access modifiers or `const`. The function body must complete the initialization of all uninitialized static member variables; otherwise, a compilation error will occur.
 
 <!-- compile -->
 

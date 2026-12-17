@@ -24,6 +24,10 @@ interface I { // 'open' modifier is optional.
 
 Interfaces are declared using the `interface` keyword, followed by the interface identifier `I` and its members. Interface members can be modified with the optional `open` modifier.
 
+> **Note:**
+>
+> Members in an `interface` body should be separated by newlines or semicolons; it is recommended to put each member on its own line.
+
 When interface `I` declares a member function `f`, any type implementing `I` must provide a corresponding implementation of `f`.
 
 Since `interface` inherently has `open` semantics, the `open` modifier in interface definitions is optional.
