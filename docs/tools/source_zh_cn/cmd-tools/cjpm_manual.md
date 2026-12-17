@@ -747,6 +747,8 @@ Summary: TOTAL: 1
 
 `clean` 用于清理构建过程中的临时产物（`target` 文件夹）。该命令支持短选项 `-g` 指定仅清理 `debug` 版本的产物，以及长选项 `--target-dir <value>` 用于指定清理的产物存放路径（开发者需自行保证清理该目录行为的安全性）。如果使用了 `cjpm build --coverage` 或 `cjpm test --coverage` 功能，还会清除 `cov_output` 文件夹以及当前目录下的 `*.gcno` 和 `*.gcda` 文件。同时，该命令也支持 `--skip-script` 配置来跳过构建脚本的编译运行。
 
+`cjpm clean` 还会删除构建脚本缓存目录 `build-script-cache`。使用 `-g` 时，脚本缓存的清理范围仅限于 `build-script-cache/debug`。使用 `--skip-script` 仍会清理脚本缓存。详见 [`script-dir`](#script-dir)。
+
 例如：
 
 ```text
@@ -1142,11 +1144,17 @@ target-dir = "temp"
 
 ### script-dir
 
-该字段可以指定构建脚本产物的存放路径，不指定时默认为 `build-script-cache` 文件夹。若该字段不为空，执行 `cjpm clean` 时会删除该字段所指向的文件夹，开发者需自行保证清理该目录行为的安全性。
+该字段指定构建脚本产物的基础目录。默认情况下，cjpm 将脚本产物存放在工程根目录下的 `build-script-cache` 中。
 
 ```text
 script-dir = "temp"
 ```
+
+按上述配置，cjpm 将脚本产物存放在 `temp/build-script-cache` 中。无论基础目录位于工程内还是工程外，`cjpm clean` 清理脚本缓存时只删除基础目录下的 `build-script-cache`，保留基础目录及其中的其他内容。如果待清理的缓存目录经路径解析后指向其他位置，cjpm 会报错并拒绝删除该缓存目录。普通构建产物仍按 `target-dir` 的清理规则处理。
+
+将 `script-dir` 设为 `"."` 或工程根目录的绝对路径时，`cjpm clean` 按默认配置清理脚本缓存。如果 `script-dir` 指向工程根目录的祖先目录，`cjpm clean` 会报错并拒绝清理脚本缓存。
+
+> 请勿在 `build-script-cache` 中存放需要保留的文件。多个工程共用同一缓存目录时，清理操作也会删除其他工程在该目录中的缓存。
 
 ### package-configuration
 
@@ -1384,7 +1392,7 @@ demo
 - `override-compile-option = ""`：工作空间的公共全局编译选项，非必需
 - `link-option = ""`：工作空间的公共链接选项，非必需
 - `target-dir = ""`：工作空间的产物存放路径，非必需，默认为 `target`
-- `script-dir = ""`：工作空间的构建脚本产物存放路径，非必需，默认为 `build-script-cache`
+- `script-dir = ""`：工作空间的构建脚本产物基础目录，非必需。默认将产物存放在工作空间根目录下的 `build-script-cache` 中。
 
 工作空间内的公共配置项，对所有成员模块生效。例如：配置了 `[dependencies] xoo = { path = "path_xoo" }` 的源码依赖，则所有成员模块可以直接使用 `xoo` 模块，无需在每个子模块的 `cjpm.toml` 中再配置。
 
@@ -2385,7 +2393,7 @@ import std.process.*
 /*
  * Error code:
  * 0: success.
- * other: cjpm will finish running command. Check target-dir/build-script-cache/module-name/script-log for error outputs defined by user in functions.
+ * other: cjpm will finish running command. Check the build script log (script-log) for error output from user-defined functions.
  */
 
 main(): Int64 {
@@ -2420,9 +2428,9 @@ main(): Int64 {
 构建脚本的使用说明如下：
 
 - 功能函数的返回值需要满足一定要求：当功能函数执行成功时，需要返回 `0`；执行失败时返回除 `0` 以外的任意 `Int64` 类型变量。
-- `build.cj` 中的所有输出都将被重定向到项目目录下，默认路径为 `build-script-cache/[target|release]/[module-name]/bin/script-log`，通过 `script-dir = "PATH"` 选项可以自定义构建脚本产物的基础路径（如指定 `script-dir = "temp"`，则完整路径为 `temp/build-script-cache/[target|release]/[module-name]/bin/script-log`）。开发者如果在功能函数中添加了一些输出内容，可在该文件中查看。
+- 默认情况下，cjpm 将 `build.cj` 的输出重定向到工程目录下的 `build-script-cache/[debug|release]/[module-name]/bin/script-log`。设置 [`script-dir`](#script-dir) 为 `"temp"` 后，日志路径以 `temp/build-script-cache/` 开头。
 - 若项目根目录下不存在 `build.cj`，则 `cjpm` 将按正常流程执行；若存在 `build.cj` 并定义了某一命令的前后行为，则在 `build.cj` 编译失败或者功能函数返回值不为 `0` 时，即使该命令本身能够顺利执行，命令也将异常中止。
-- 多模块场景下，被依赖模块的 `build.cj` 构建脚本会在编译和单元测试流程中生效。被依赖模块构建脚本中的输出同样默认重定向到 `build-script-cache/[target|release]` 下对应模块名目录中的日志文件,通过 `script-dir = "PATH"` 选项可以自定义构建脚本产物的基础路径（如指定 `script-dir = "temp"`，则完整路径为 `temp/build-script-cache/[target|release]/[module-name]/bin/script-log`）。
+- 在多模块工程中，被依赖模块的构建脚本会在编译和单元测试时运行。各模块的日志分别保存在同一脚本缓存目录下对应的模块目录中。
 
 例如，下面的构建脚本 `build.cj` 定义了 `build` 前后的行为：
 

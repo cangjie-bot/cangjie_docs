@@ -679,6 +679,8 @@ Output: cjpm bench success
 
 The `clean` command removes temporary build artifacts (the `target` directory). It supports the short option `-g` to clean only `debug` artifacts and the long option `--target-dir <value>` to specify the directory to clean. Developers must ensure the safety of cleaning the specified directory. If `cjpm build --coverage` or `cjpm test --coverage` was used, it also removes the `cov_output` directory and `*.gcno`/`*.gcda` files in the current directory. The `--skip-script` option skips the compilation and execution of build scripts.
 
+`cjpm clean` also removes the build script cache directory `build-script-cache`. With `-g`, it removes only `build-script-cache/debug` from the script cache. The `--skip-script` option does not skip cache cleanup. See [`script-dir`](#script-dir).
+
 Examples:
 
 ```text
@@ -836,6 +838,7 @@ Example configuration:
   output-type = "executable" # Output type (required)
   src-dir = "" # Source directory (optional)
   target-dir = "" # Output directory (optional)
+  script-dir = "" # Base directory for build script artifacts (optional)
   package-configuration = {} # Per-package configuration (optional)
   include = ["src"] # Bundle scope (gitignore-style glob), optional
   exclude = ["*.txt"] # Bundle exclusion scope (gitignore-style glob), optional
@@ -848,6 +851,7 @@ Example configuration:
   override-compile-option = "" # Workspace-wide global compilation options (optional)
   link-option = "" # Workspace-wide linker options (optional)
   target-dir = "" # Output directory (optional)
+  script-dir = "" # Base directory for build script artifacts (optional)
 
 [dependencies] # Source dependencies (optional)
   coo = { git = "xxx", branch = "dev" } # Git dependency
@@ -980,6 +984,20 @@ This field can specify the output directory for compiled artifacts. If not speci
 ```text
 target-dir = "temp"
 ```
+
+### "script-dir"
+
+This field sets the base directory for build script artifacts. By default, `cjpm` stores these artifacts in `build-script-cache` under the project root.
+
+```text
+script-dir = "temp"
+```
+
+With this setting, `cjpm` stores build script artifacts in `temp/build-script-cache`. Whether the base directory is inside or outside the project, `cjpm clean` removes only the `build-script-cache` subdirectory when cleaning the script cache. It preserves the base directory and its other contents. If the cache directory selected for cleanup resolves to a different location, `cjpm` reports an error and refuses to delete that directory. The cleanup rules for `target-dir` still apply separately to regular build artifacts.
+
+If you set `script-dir` to `"."` or the absolute path of the project root, `cjpm clean` removes the script cache just as it does with the default configuration. If `script-dir` points to an ancestor of the project root, `cjpm clean` reports an error and refuses to remove the script cache.
+
+> Do not store files you need to keep in `build-script-cache`. If several projects share the same cache directory, cleaning it also removes the cached artifacts of the other projects.
 
 ### "package-configuration"
 
@@ -1155,6 +1173,7 @@ This field can manage multiple modules as a workspace, supporting the following 
 - `override-compile-option = ""`: Public global compilation options for the workspace (optional).
 - `link-option = ""`: Public linking options for the workspace (optional).
 - `target-dir = ""`: Output directory for the workspace (optional, defaults to `target`).
+- `script-dir = ""`: Optional base directory for workspace build script artifacts. By default, `cjpm` stores them in `build-script-cache` under the workspace root.
 
 Public configuration items in the workspace apply to all member modules. For example: If a source dependency like `[dependencies] xoo = { path = "path_xoo" }` is configured, all member modules can directly use the `xoo` module without needing to configure it in each submodule's `cjpm.toml`.
 
@@ -1814,6 +1833,7 @@ The list of fields that support environment variable configuration includes:
     - Global compilation option `override-compile-option`
     - Linking option `link-option`
     - Output directory path `target-dir`
+    - Base directory for build script artifacts `script-dir`
 - The `path` field for local dependencies in the build dependency list `dependencies`
 - The `path` field for local dependencies in the test dependency list `test-dependencies`
 - The `path` field for local dependencies in the build script dependency list `script-dependencies`
@@ -2094,7 +2114,7 @@ import std.process.*
 /*
  * Error code:
  * 0: success.
- * other: cjpm will finish running command. Check target-dir/build-script-cache/module-name/script-log for error outputs defined by user in functions.
+ * other: cjpm will finish running command. Check the build script log (script-log) for error output from user-defined functions.
  */
 
 main(): Int64 {
@@ -2129,9 +2149,9 @@ When executing these commands, if the `--skip-script` option is configured, all 
 Usage notes for build scripts:
 
 - The return value of functionality functions must meet certain requirements: a successful execution should return `0`, while a failure should return any `Int64` value except `0`.
-- All outputs from `build.cj` will be redirected to the project directory at `build-script-cache/[target|release]/[module-name]/bin/script-log`. Developers can check this file for output content added in functionality functions.
+- By default, `cjpm` redirects output from `build.cj` to `build-script-cache/[debug|release]/[module-name]/bin/script-log` under the project root. If you set [`script-dir`](#script-dir) to `"temp"`, the log path starts with `temp/build-script-cache/`.
 - If `build.cj` does not exist in the project root directory, `cjpm` will proceed with normal execution. If `build.cj` exists and defines pre- or post-command behaviors, the command will abort abnormally if `build.cj` fails to compile or the functionality function returns a non-zero value, even if the command itself could execute successfully.
-- In multi-module scenarios, the build scripts (`build.cj`) of dependent modules take effect during compilation and unit testing. Outputs from dependent module build scripts are also redirected to log files in the corresponding module directory under `build-script-cache/[target|release]`.
+- In multi-module projects, dependency build scripts run during compilation and unit testing. Each module has its own log under the same build script cache directory.
 
 For example, the following build script `build.cj` defines pre- and post-build behaviors:
 
