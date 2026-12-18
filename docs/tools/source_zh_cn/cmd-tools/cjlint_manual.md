@@ -30,18 +30,18 @@ Options:
    --import-path <value>   Add .cjo search path
 ```
 
-`cjlint -f` 指定检查目录。
+执行代码检查时，必须通过 `-f` 指定至少一个源码目录，参数值不能为空。
 
 ```bash
-cjlint -f fileDir [option] fileDir...
+cjlint -f fileDir [option]
 
-# 若需要指定多个路径，则在 "" 中以空格相隔
-cjlint -f "fileDir1 fileDir2" [option] fileDir...
+# 指定多个目录时，使用空格分隔，并用双引号括起
+cjlint -f "fileDir1 fileDir2" [option]
 ```
 
 > **注意：**
 >
-> `-f` 后面指定的是*.cj 文件所在`src`目录。
+> `-f` 指定的路径应为 `.cj` 文件所在的目录。
 
 正例：
 
@@ -72,6 +72,10 @@ cjlint -f ./src -r csv -o ./output/report  # 在output目录下生成report.csv�
 
 `cjlint` 默认使用 `CANGJIE_HOME`（即 `sdk`）路径下的 `tools/config` 和 `modules` 作为配置和依赖目录。开发者可通过命令行选项 `-c` 和 `-m` 指定其他目录路径。
 
+> **注意：**
+>
+> 为保证检查结果的一致性，请在检查期间保持配置文件不变。
+
 例：指定的 config 和 modules 的路径分别为：`./tools/cjlint/config` 和 `./tools/cjlint/modules`。则 `config` 和 `modules` 所在的目录路径同为 `./tools/cjlint`，所以命令应为：
 
 ```bash
@@ -81,17 +85,27 @@ cjlint -f ./src -c ./tools/cjlint -m ./tools/cjlint
 `--import-path` 在开发者需要时用以指定 `cjo` 所在的目录路径，且支持多个路径。
 
 ```bash
-cjlint --import-path fileDir
+cjlint -f ./src --import-path fileDir
 
 # 若需要指定多个路径，则在 "" 中以空格相隔
-cjlint --import-path "fileDir1 fileDir2"
+cjlint -f ./src --import-path "fileDir1 fileDir2"
 ```
 
 ## 规则级告警屏蔽
 
-`CANGJIE_HOME`（即 `sdk`）路径下的 `tools/config` 配置目录中包含 `cjlint_rule_list.json` 和 `exclude_lists.json` 两个配置文件。`cjlint_rule_list.json` 为规则列表配置文件，用于决定执行哪些规则检查。`exclude_lists.json` 为告警屏蔽配置文件，用于屏蔽特定规则的告警。
+`CANGJIE_HOME` 下的 `tools/config` 目录包含以下配置文件：
 
-例：若开发者只想检查如下 5 条规则，则`cjlint_rule_list.json`配置文件中只添加要检查的 5 条规则。
+- `cjlint_rule_list.json`：指定需要检查的规则。
+- `exclude_lists.json`：屏蔽特定规则的告警。
+- 规则专用配置文件：指定部分规则的检查内容。
+
+> **注意：**
+>
+> 修改规则专用配置文件时，请保持原有字段名称和数据类型。对于使用正则表达式的配置项，请确保正则表达式合法。
+
+`cjlint_rule_list.json` 必须包含 `RuleList` 字段，其值为字符串数组，每个元素为一条检查规则的编号。
+
+例如，仅启用以下 5 条规则时，配置如下。
 
 ```json
 {
@@ -109,14 +123,18 @@ cjlint --import-path "fileDir1 fileDir2"
 
 > **注意：**
 >
-> `path`不必填写绝对路径，但必须有`xxx.cj`格式，为模糊匹配。`line`为告警行号，为精确匹配。`colum`为告警列号，可选择性填写进行列号精确匹配。
+> 以下字段的值均为字符串。
+>
+> - `path`：必填，指定以 `.cj` 结尾的文件名或文件路径，支持部分路径匹配。
+> - `line`：必填，指定告警所在的行号，精确匹配。
+> - `column`：可选，指定告警所在的列号，精确匹配。省略时不匹配列号。
 
 ```json
 {
-    "G.OTH.01" : [
-        {"path":"xxx/example.cj", "line":"42"},
-        {"path":"xxx/example.cj", "line":"42", "colum": "2"},
-        {"path":"example.cj", "line":"42", "colum": "2"}
+    "G.OTH.01": [
+        {"path": "xxx/example.cj", "line": "42"},
+        {"path": "xxx/example.cj", "line": "43", "column": "2"},
+        {"path": "example.cj", "line": "44", "column": "2"}
     ]
 }
 ```
@@ -262,7 +280,9 @@ func foo(a: Int64, b: Int64, c: Int64, d: Int64) {
     cjlint -f src/ -e "dir1/ exclude_config_1.cfg dir2/exclude_config_2.cfg"
     ```
 
-    `.cfg` 配置文件中可以配置多条屏蔽路径，每行均为一条屏蔽路径，屏蔽路径为相对该配置文件所在目录的相对路径，无需双引号包含，并使用与 `-e` 相同的路径匹配规则。例如在 `src/dir2/exclude_config_2.cfg` 中有以下配置，则上述的命令会屏蔽 `src/dir2/subdir1/` 目录下的文件、`src/dir2/subdir2/` 目录下匹配 `*.cj` 的文件，但保留 `src/dir2/subdir2/keep.cj`。
+    `.cfg` 配置文件每行填写一条屏蔽规则，请勿插入空行或仅包含空格的行。路径相对于该配置文件所在目录，无需使用双引号括起，匹配规则与 `-e` 相同。
+
+    例如在 `src/dir2/exclude_config_2.cfg` 中有以下配置，则上述的命令会屏蔽 `src/dir2/subdir1/` 目录下的文件、`src/dir2/subdir2/` 目录下匹配 `*.cj` 的文件，但保留 `src/dir2/subdir2/keep.cj`。
 
     ```text
     subdir1/
@@ -386,7 +406,9 @@ func foo(a: Int64, b: Int64, c: Int64, d: Int64) {
    | 其他基础类型 | PrimitiveType   | 不应使用 Int64、float64、bool 之外的其他基础类型 |
    | 其他容器类型 | ContainerType   | 应使用 List，Map，Set                            |
 
-3. 通过将上述表格中的关键字添加到 `structural_rule_G_SYN_01.json` 中启用对应语法的禁用检查。举例：禁用导入包
+3. 将上表中的关键字添加到 `structural_rule_G_SYN_01.json` 的 `SyntaxKeyword` 字段中，即可启用对应的语法禁用检查。该字段为字符串数组，关键字区分大小写。
+
+   例如，禁用导入包的配置如下。
 
 ```json
 {
