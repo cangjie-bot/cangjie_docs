@@ -30,18 +30,18 @@ Options:
    --import-path <value>   Add .cjo search path
 ```
 
-`cjlint -f` specifies the target directory for analysis.
+To run a code check, use `-f` to specify at least one source directory. The argument cannot be empty.
 
 ```bash
-cjlint -f fileDir [option] fileDir...
+cjlint -f fileDir [option]
 
-# For multiple paths, separate them with spaces within ""
-cjlint -f "fileDir1 fileDir2" [option] fileDir...
+# Separate multiple directories with spaces and enclose the list in double quotes.
+cjlint -f "fileDir1 fileDir2" [option]
 ```
 
 > **Note:**
 >
-> The path after `-f` should point to the `src` directory containing *.cj files.
+> Each path specified with `-f` should point to a directory containing `.cj` files.
 
 Correct example:
 
@@ -57,7 +57,7 @@ cjlint -f xxx/xxx/src/xxx.cj
 
 > **Explanation:**
 >
-> This limitation stems from compiler module constraints. As the compiler's compilation options are currently being refactored with unstable APIs, the tool only supports module compilation for now. Eventually, the tool will align with the compiler's stable compilation options.
+> `cjlint` scans directories and does not support checking a single source file independently. We recommend specifying the directory of a single package.
 
 `-r` specifies the scan report format (currently supports `json` and `csv`).
 
@@ -68,9 +68,13 @@ cjlint -f ./src -r csv -o ./report         # Generates report.csv
 cjlint -f ./src -r csv -o ./output/report  # Generates report.csv in the output directory
 ```
 
-`-c` and `-m` allow developers to specify custom `config` and `modules` directory paths when needed.
+Use `-c` and `-m` to specify the parent directories of `config` and `modules`, respectively.
 
-By default, `cjlint` uses the `config` and `modules` directories in its installation path. Developers can override these using `-c` and `-m`.
+By default, `cjlint` uses `tools/config` and `modules` under `CANGJIE_HOME` for configuration files and dependencies, respectively. Use `-c` and `-m` to override these defaults.
+
+> **Note:**
+>
+> For consistent results, keep the configuration files unchanged while `cjlint` is running.
 
 Example: If custom config and modules paths are `./tools/cjlint/config` and `./tools/cjlint/modules` respectively (both under `./tools/cjlint`), the command would be:
 
@@ -81,17 +85,27 @@ cjlint -f ./src -c ./tools/cjlint -m ./tools/cjlint
 `--import-path` specifies `.cjo` search paths (supports multiple paths).
 
 ```bash
-cjlint --import-path fileDir
+cjlint -f ./src --import-path fileDir
 
 # For multiple paths, separate them with spaces within ""
-cjlint --import-path "fileDir1 fileDir2"
+cjlint -f ./src --import-path "fileDir1 fileDir2"
 ```
 
 ## Rule-Level Warning Suppression
 
-The `config` directory (located alongside the `cjlint` executable) contains two configuration files: `cjlint_rule_list.json` and `exclude_lists.json`. `cjlint_rule_list.json`: Rule list configuration. Developers can enable/disable specific rules by modifying this file. `exclude_lists.json`: Warning suppression configuration. Developers can suppress specific rule violations by adding entries here.
+The `tools/config` directory under `CANGJIE_HOME` contains the following configuration files:
 
-Example: To enable only 5 specific rules:
+- `cjlint_rule_list.json` specifies which rules to check.
+- `exclude_lists.json` suppresses warnings for specific rules.
+- Rule-specific configuration files define what individual rules check.
+
+> **Note:**
+>
+> When editing rule-specific configuration files, preserve the original field names and data types. If a field uses regular expressions, make sure they are valid.
+
+`cjlint_rule_list.json` must contain a `RuleList` field whose value is an array of strings. Each string is a rule ID.
+
+The following example enables only these five rules.
 
 ```json
 {
@@ -109,14 +123,18 @@ Example: To suppress specific violations of rule "G.OTH.01":
 
 > **Note:**
 >
-> `path` supports fuzzy matching (format: `xxx.cj`). `line` requires exact matching. `colum` is optional for column-level precision.
+> All field values must be strings.
+>
+> - `path` (required) specifies a file name or path ending in `.cj`. Partial paths are supported.
+> - `line` (required) must match the line number of the warning exactly.
+> - `column` (optional) must match the column number of the warning exactly. Omit it to match any column on the specified line.
 
 ```json
 {
-    "G.OTH.01" : [
-        {"path":"xxx/example.cj", "line":"42"},
-        {"path":"xxx/example.cj", "line":"42", "colum": "2"},
-        {"path":"example.cj", "line":"42", "colum": "2"}
+    "G.OTH.01": [
+        {"path": "xxx/example.cj", "line": "42"},
+        {"path": "xxx/example.cj", "line": "43", "column": "2"},
+        {"path": "example.cj", "line": "44", "column": "2"}
     ]
 }
 ```
@@ -246,7 +264,9 @@ func foo(a: Int64, b: Int64, c: Int64, d: Int64) {
     cjlint -f src/ -e "dir1/ exclude_config_1.cfg dir2/exclude_config_2.cfg"
     ```
 
-    `.cfg` files contain one exclusion path per line (relative to the config file's directory) and use the same path-matching rules as `-e`. Example: If `src/dir2/exclude_config_2.cfg` contains these lines, the above command would exclude files under `src/dir2/subdir1/` and files matching `*.cj` under `src/dir2/subdir2/`, while keeping `src/dir2/subdir2/keep.cj`.
+    Enter one exclusion rule per line in the `.cfg` file. Do not include empty lines or lines containing only spaces. Specify paths relative to the directory containing the `.cfg` file, without double quotes. The same matching rules apply as for `-e`.
+
+    Example: If `src/dir2/exclude_config_2.cfg` contains these lines, the above command would exclude files under `src/dir2/subdir1/` and files matching `*.cj` under `src/dir2/subdir2/`, while keeping `src/dir2/subdir2/keep.cj`.
 
     ```text
     subdir1/
@@ -370,7 +390,9 @@ Optional rules (enable via `cjlint_rule_list.json`):
    | Primitive Types | PrimitiveType    | Restrict to Int64, float64, bool           |
    | Container Types | ContainerType    | Use only List, Map, Set                     |
 
-3. Add keywords to `structural_rule_G_SYN_01.json` to enable specific syntax restrictions. Example: Disallow imports
+3. To enable syntax restrictions, add the keywords from the table above to the `SyntaxKeyword` field in `structural_rule_G_SYN_01.json`. This field is an array of strings. Keywords are case-sensitive.
+
+   The following example disallows imports.
 
 ```json
 {
