@@ -9,6 +9,10 @@ This chapter introduces commonly used `cjc` compilation options. If an option is
 - Options starting with a single hyphen are short options, such as `-x`.
   For short options, if they are followed by a parameter, the option and parameter can be separated by a space or directly concatenated, e.g., `-x <value>` is equivalent to `-x<value>`.
 
+> **Note:**
+>
+> One `cjc` invocation cannot compile `.cj` source files that share a file name but live in different directories.
+
 ## Basic Options
 
 ### `--output-type=[exe|staticlib|dylib|obj]` <sup>[frontend]</sup>
