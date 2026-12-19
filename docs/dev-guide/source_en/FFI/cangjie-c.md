@@ -700,7 +700,13 @@ main() {
 
 Assuming the C function is compiled into a library named "libmyfunc.so", the compilation command `cjc -L. -lmyfunc test.cj -o test.out` should be used to link this library with the Cangjie compiler. This will ultimately generate the desired executable.
 
-Additionally, when compiling C code, please enable the `-fstack-protector-all/-fstack-protector-strong` stack protection options. Cangjie code inherently includes overflow checks and stack protection. When incorporating C code, it is necessary to ensure the safety of overflows within unsafe blocks.
+When compiling C code, enable `-fstack-protector-all` or `-fstack-protector-strong` to detect some stack buffer overflows. When calling C functions in an `unsafe` block, you must still ensure that buffer accesses stay within bounds. These options do not prevent stack exhaustion.
+
+> **Note:**
+>
+> When a thread created in C (for example, using `pthread_create`) calls a Cangjie function, the Cangjie code runs on that thread's OS stack. The Cangjie runtime does not guarantee that it can grow this stack. If the stack is exhausted, the process may crash without throwing a catchable `StackOverflowError`.
+>
+> When creating the thread, reserve enough stack space for both C and Cangjie code. Avoid deep recursion and large stack allocations.
 
 ## Compilation Options
 

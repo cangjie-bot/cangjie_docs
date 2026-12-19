@@ -717,7 +717,13 @@ main() {
 
 假设 C 函数编译出来的库是 "libmyfunc.so"，那么需要使用 `cjc -L. -lmyfunc test.cj -o test.out` 编译命令，使仓颉编译器去链接这个库。最终就能生成想要的可执行程序。
 
-另外，在编译 C 代码时，请打开 `-fstack-protector-all/-fstack-protector-strong` 栈保护选项，仓颉侧代码默认拥有溢出检查与栈保护功能。在引入 C 代码后，需要同步保证 unsafe 块中的溢出的安全性。
+编译 C 代码时，请启用 `-fstack-protector-all` 或 `-fstack-protector-strong`，以检测部分栈缓冲区溢出。使用 `unsafe` 块调用 C 函数时，仍需确保对缓冲区的访问不越界。这些编译选项不能防止线程栈空间耗尽。
+
+> **注意：**
+>
+> 当 C 侧创建的线程（例如通过 `pthread_create` 创建的线程）调用仓颉函数时，仓颉代码使用该线程的操作系统线程栈。仓颉运行时不保证能扩展该栈。栈空间耗尽时，进程可能直接崩溃，不一定会抛出 `StackOverflowError`。
+>
+> 请在创建线程时为 C 代码和仓颉代码预留足够的栈空间，并避免深度递归或在栈上分配大量数据。
 
 ## 编译选项
 
