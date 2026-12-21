@@ -362,7 +362,7 @@ In other commands involving package dependency resolution (e.g., `tree`), simila
 
 - `--name <value>` specifies the name of the binary to run. If not specified, it defaults to `main`. In a workspace, binaries are stored in `target/release/bin` by default.
 - `--build-args <value>` controls the parameters for the `build` compilation process.
-- `--skip-build` skips the compilation process and directly runs the binary.
+- `--skip-build` skips compilation and runs the existing executable. `cjpm` trusts the artifacts and records from the previous build, so use this option only if you trust their source and they match the current project
 - `--run-args <value>` passes arguments to the binary being executed.
 - `--target-dir <value>` specifies the output directory for the executable.
 - `--compat-version <value>` specifies the compatibility target version used during the compilation phase. For details, see the [build](#build) section.
@@ -518,7 +518,7 @@ The unit test code structure for a module is as follows, where `xxx.cj` contains
 - `-g` Generates a `debug` version of the unit test artifacts, which are stored in the `target/debug/unittest_bin` directory.
 - `-i, --incremental` Specifies incremental compilation of test code. Full compilation is performed by default.
 - `--no-run` Compiles only the unit test artifacts without execution.
-- `--skip-build` Executes only the pre-built unit test artifacts.
+- `--skip-build` skips compilation and runs the existing unit test binaries. `cjpm` trusts the artifacts and records from the previous build, so use this option only if you trust their source and they match the current project
 - `--coverage` Generates raw coverage data. When using `cjpm test --coverage`, the `main` function in the source code will not be executed as the program entry point and will appear as uncovered. It is recommended to avoid writing redundant `main` functions after using `cjpm test`.
 - `--cfg` When specified, custom `cfg` options from `cjpm.toml` are passed through.
 - `--module <value>` Specifies the target test module, which must be directly or indirectly dependent on the current module (or be the module itself). Multiple modules can be specified using `--module "module1 module2"`. If not specified, only the current module is tested by default.
@@ -623,7 +623,7 @@ Summary: TOTAL: 1
 - `-g`: Generates a `debug` version of the unit test artifacts, which are stored in the `target/debug/unittest_bin` directory.
 - `-i, --incremental`: Specifies incremental compilation for test code. Full compilation is performed by default.
 - `--no-run`: Only compiles unit test artifacts without executing them.
-- `--skip-build`: Only executes unit test artifacts without compiling them.
+- `--skip-build` skips compilation and runs the existing benchmark binaries. `cjpm` trusts the artifacts and records from the previous build, so use this option only if you trust their source and they match the current project
 - `--cfg`: Allows passing custom `cfg` options from `cjpm.toml`.
 - `--module <value>`: Specifies the target test module. The specified module must be directly or indirectly dependent on the current module (or be the module itself). Multiple modules can be specified using `--module "module1 module2"`. If not specified, only the current module is tested.
 - `-m, --member <value>`: Only usable in a workspace, specifies a single module to test.
@@ -793,6 +793,7 @@ Notes on `install`:
 
 - Two installation methods: local project (via `--path`) and Git project (via `--git`). Only one can be configured; otherwise, `install` will error. If neither is specified, the current directory's local project is installed by default.
 - Incremental compilation is enabled by default.
+- For local installations, `--skip-build` installs existing artifacts directly. `cjpm` trusts the artifacts and records from the previous build, so use this option only if you trust their source and they match the current project
 - Git-related options (`--branch`, `--tag`, `--commit`) are ignored unless `--git` is specified. Priority: `--commit` > `--branch` > `--tag`.
 - Branch and tag names must be nonempty, must not start with a hyphen (`-`), and must follow Git reference naming rules for branches and tags, respectively.
 - Existing executables with the same name will be replaced.
