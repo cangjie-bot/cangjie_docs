@@ -786,7 +786,7 @@ Summary: TOTAL: 1
         - 不能为任何仓颉语法中的关键字（大小写不敏感）；
         - 组织名不能为 `default`；
     - `cjpm.toml` 中包含模块说明 `description`；
-    - 根目录下包含中文文档 `README_zh.md` 或英文文档 `README.md`；
+    - 根目录下包含中文文档 `README_zh.md` 或英文文档 `README.md`，文件名区分大小写；
     - 模块的依赖项均为中心仓形式。
 
     若模块不满足上述条件，则打包失败。
@@ -1266,9 +1266,9 @@ src
 
 `bundle` 命令仅会检查并打包当前项目目录下的文件。基于开发者配置的 `include` 和 `exclude` 字段，最终 `bundle` 命令的打包范围确定规则如下：
 
-- 无关配置，默认会被打包的文件：项目根目录下的 `cjpm.toml`, `README.md` 和 `README_zh.md`
+- 无关配置，默认会被打包的文件：项目根目录下的 `cjpm.toml`、`README.md` 和 `README_zh.md`（大小写敏感）
 - 无关配置，默认不会被打包的文件：
-    - 项目根目录下的 `cjpm.lock` 和 `cangjie-repo.toml`
+    - 项目根目录下的 `cjpm.lock` 和 `cangjie-repo.toml`（大小写敏感）
     - 编译产物目录和构建脚本产物目录
     - 所有二进制文件
     - 所有隐藏文件（以 `.` 开头的文件和目录）
@@ -2214,6 +2214,8 @@ dependencies = ["mock", "org::core"]
 ## 项目管理配置文件说明
 
 项目管理配置文件 `cangjie-repo.toml` 用来配置中心仓地址、本地仓路径等内容，`cjpm` 主要通过此文件对接中心仓，管理从中心仓下载的依赖模块。
+
+配置文件名必须为全小写的 `cangjie-repo.toml`。即使文件系统不区分大小写，`cjpm` 也会忽略文件名中包含大写字母的配置文件，继续查找下一优先级的配置。例如，`Cangjie-Repo.toml` 不会作为仓库配置生效，打包时按普通文件处理。
 
 `cangjie-repo.toml` 可配置在三个位置，执行 `cjpm` 命令时，会按照从上到下的优先级读取：
 

@@ -718,7 +718,7 @@ The `bundle` workflow is as follows:
         - Neither name is a Cangjie keyword (case-insensitive);
         - The organization name is not `default`.
     - `cjpm.toml` contains a module description (`description`).
-    - The root directory contains the Chinese document `README_zh.md` or the English document `README.md`.
+    - The root directory contains the Chinese document `README_zh.md` or the English document `README.md`. These file names are case-sensitive.
     - All dependencies of the module come from the central repository.
 
     Packaging fails if the module does not meet the conditions above.
@@ -1107,9 +1107,9 @@ Differences from `.gitignore` files:
 
 The `bundle` command only inspects and packages files under the current project directory. The final packaging scope is determined as follows:
 
-- Always bundled regardless of configuration: `cjpm.toml`, `README.md`, and `README_zh.md` in the project root
+- Always bundled regardless of configuration: `cjpm.toml`, `README.md`, and `README_zh.md` in the project root (case-sensitive)
 - Never bundled regardless of configuration:
-    - `cjpm.lock` and `cangjie-repo.toml` in the project root
+    - `cjpm.lock` and `cangjie-repo.toml` in the project root (case-sensitive)
     - Build output directories and build-script cache directories
     - All binary files
     - All hidden files and directories (names starting with `.`)
@@ -1939,6 +1939,8 @@ During migration, a central repository version already locked and satisfying the
 ## Project Management Configuration File Specification
 
 The project management configuration file, `cangjie-repo.toml`, is utilized to configure settings including the central repository URL and local repository cache. The cjpm tool primarily leverages this file to interface with the central repository and manage dependency modules downloaded from the central repository.
+
+The file name must be exactly `cangjie-repo.toml` in lowercase. Even on a case-insensitive file system, `cjpm` ignores names containing uppercase letters and checks the next configuration location. For example, `Cangjie-Repo.toml` does not configure the repository and is treated as an ordinary file by `cjpm bundle`.
 
 The `cangjie-repo.toml` file can be configured in three locations. When executing the `cjpm` command, it reads the configuration files in the following priority order from highest to lowest:
 
