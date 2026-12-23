@@ -182,6 +182,7 @@ cjprof heap -d 12345 -o heap.data
 >
 > Dumping heap memory sends a `SIG_USR1` signal to the target process. Exercise caution when unsure whether the target process is a Cangjie application, as sending the signal incorrectly may cause unexpected errors.
 > Both the directory of the running Cangjie program and the directory where the dump command is executed require write permissions; otherwise, the operation may fail due to insufficient permissions.
+> When heap memory is exported, temporary heap snapshot files named `item_data.dat` and `item_data.dat.cache` are created in the working directory of the Cangjie program; files with these names in the working directory will be overwritten.
 
 - Start heap memory analysis report server.
 
