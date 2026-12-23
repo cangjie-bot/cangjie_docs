@@ -182,9 +182,11 @@ If this parameter is specified, a `coverage.json` file will be generated in the 
 
 ### cjcov -k | --keep
 
-When this parameter is specified, the generated `gcov` intermediate files will not be deleted. If `gcov` files are not deleted, execution counts will accumulate, which may affect the accuracy of coverage data.
+Use this option to keep the `.gcov` files generated during the current run so you can inspect the raw coverage data. By default, `cjcov` deletes these files after it successfully generates the report.
 
-This parameter is not enabled by default, meaning `gcov` intermediate files will be deleted by default.
+> **Note:**
+>
+> Before looking for `.gcno` files, `cjcov` deletes all existing `.gcov` files in the scanned directories and their subdirectories, even when you specify `--keep`. To keep these files, back them up outside the scanned directories before running `cjcov`.
 
 ### cjcov -b | --branches
 
