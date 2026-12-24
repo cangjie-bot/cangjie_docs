@@ -2,6 +2,8 @@
 
 When developers wish to execute a segment of code concurrently, they simply need to create a Cangjie thread. To create a new Cangjie thread, use the keyword `spawn` followed by a parameterless `lambda` expression, which represents the code to be executed in the new thread.
 
+You can pass a `ThreadContext` instance to `spawn` to select a thread context. Users must not implement `ThreadContext` themselves. Due to implementation limitations, types in the `ohos.base` package are allowed to inherit from `ThreadContext`.
+
 In the following example code, both the main thread and the new thread will attempt to print some text:
 
 <!-- run -->
