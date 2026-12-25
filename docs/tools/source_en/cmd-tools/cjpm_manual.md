@@ -776,7 +776,7 @@ The `install` command installs a Cangjie project. It first compiles the project 
 - `-g`: Generates a `debug` version of the installation artifacts.
 - `--path <value>`: Specifies the local project path to install. Defaults to the current directory.
 - `--root <value>`: Specifies the installation path for executables. Defaults to `$HOME/.cjpm` on Linux/macOS and `%USERPROFILE%/.cjpm` on Windows.
-- `--git <value>`: Specifies the Git URL of the project to install.
+- `--git <value>`: Specifies the project address using the same format as the `git` field for Git dependencies. For a single module, the repository name up to the first period is used as the cache directory name. This part must be nonempty and cannot contain a colon or start or end with whitespace.
 - `--branch <value>`: Specifies the Git branch to install.
 - `--tag <value>`: Specifies the Git tag to install.
 - `--commit <value>`: Specifies the Git commit to install. Use the full commit ID consisting of 40 or 64 hexadecimal characters (`0-9`, `a-f`, `A-F`).

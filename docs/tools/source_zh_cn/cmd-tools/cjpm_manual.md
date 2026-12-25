@@ -846,7 +846,7 @@ target
 - `-g` 用于生成 `debug` 版本的安装产物。
 - `--path <value>` 用于指定本地安装项目的路径，默认为当前路径下的项目。
 - `--root <value>` 用于指定可执行文件的安装路径。不配置时 `Linux` / `macOS` 系统下默认为 `$HOME/.cjpm`，`Windows` 系统下默认为 `%USERPROFILE%/.cjpm`；配置时将会安装于 `value`。
-- `--git <value>` 用于指定 `git` 安装的项目 `url`。
+- `--git <value>` 用于指定安装项目的 Git 地址，格式与 Git 依赖的 `git` 字段相同。安装单模块项目时，取仓库名中第一个点之前的部分作为缓存目录名。目录名不能为空，不能包含冒号，首尾不能有空白字符。
 - `--branch <value>` 用于指定 `git` 安装的项目分支。
 - `--tag <value>` 用于指定 `git` 安装的项目 `tag`。
 - `--commit <value>` 用于指定要安装的 Git 提交。请填写完整的提交 ID，由 40 或 64 个十六进制字符（`0-9`、`a-f`、`A-F`）组成。
