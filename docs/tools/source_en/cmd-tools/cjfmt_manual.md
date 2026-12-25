@@ -69,7 +69,7 @@ cjfmt -f ../../../test/uilang/Thread.cj -o ../../../test/formatted/Thread.cj
 
 `cjfmt -d`
 
-- Option `-d` specifies a directory of Cangjie source files to format (supports relative/absolute paths):
+- `-d` specifies the input directory as a relative or absolute path. `cjfmt` recursively formats regular `.cj` files in place by default.
 
 ```shell
 cjfmt -d test/              # Relative path source directory
@@ -77,7 +77,7 @@ cjfmt -d test/              # Relative path source directory
 cjfmt -d /home/xxx/test     # Absolute path source directory
 ```
 
-- Option `-o` specifies output directory (can be existing or new; supports relative/absolute paths). Note: MAX_PATH length varies by system (e.g., typically ≤260 on Windows, ≤4096 recommended on Linux):
+- `-o` specifies the output directory as a relative or absolute path. If the scan finds files to process, `cjfmt` creates output directories as needed and preserves the source directory structure. Path length limits vary by system (typically 260 on Windows, recommended maximum 4096 on Linux).
 
 ```shell
 cjfmt -d test/ -o /home/xxx/testout
@@ -86,6 +86,11 @@ cjfmt -d /home/xxx/test -o ../testout/
 
 cjfmt -d testsrc/ -o /home/../testout   # Error if source directory doesn't exist: "error: Source file path not exist!"
 ```
+
+> - During the scan, `cjfmt` skips symbolic links, Windows reparse points (including junctions), and special files with a warning.
+> - `cjfmt` reports an error if an input directory, output directory, or output file path contains a symbolic link or Windows reparse point. On Windows, use local drive paths or relative paths. On macOS, if `/tmp` is a symbolic link, use `/private/tmp`.
+> - The scan allows up to 128 levels of subdirectories below the input directory and 1,000,000 entries in total. The scan fails if `cjfmt` cannot identify a directory or encounters the same directory twice. If either limit is exceeded or the scan fails, `cjfmt` exits with an error before writing any files.
+> - `cjfmt` rejects source and output files with multiple hard links. If `cjfmt` cannot process a file, it continues with the remaining files, keeps completed changes, and returns a nonzero exit code.
 
 ### Formatting Configuration
 
