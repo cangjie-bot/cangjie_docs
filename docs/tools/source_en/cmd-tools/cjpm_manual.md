@@ -1252,7 +1252,9 @@ After configuring the main module's `cjpm.toml` as follows, the `pro0` and `pro1
   pro1 = { path = "./pro1" }
 ```
 
-To specify a remote `git` dependency, use the `git` field, which must contain a valid `url` in any format supported by `git`. To configure a `git` dependency, at most one `branch`, `tag`, or `commitId` field can be included to select a specific branch, tag, or commit hash, respectively. If multiple such fields are configured, only the highest-priority configuration will take effect, with the priority order being `commitId` > `branch` > `tag`.
+Use the `git` field to specify a local path, a `file:`, `git:`, `http:`, `https:` or `ssh:` URL, or an address of the form `git@host:path`. Addresses cannot contain line breaks or other control characters. Only local paths may contain spaces. The same rules apply to Git addresses in the manifest and lock file.
+
+To configure a `git` dependency, at most one `branch`, `tag`, or `commitId` field can be included to select a specific branch, tag, or commit hash, respectively. If multiple such fields are configured, only the highest-priority configuration will take effect, with the priority order being `commitId` > `branch` > `tag`.
 
 `commitId` must be a full commit ID consisting of 40 or 64 hexadecimal characters (`0-9`, `a-f`, `A-F`). Abbreviated IDs are not supported.
 
