@@ -784,7 +784,7 @@ The `install` command installs a Cangjie project. It first compiles the project 
 - `--cfg`: Allows passing custom `cfg` options from `cjpm.toml`.
 - `--target-dir <value>`: Specifies the output directory for compilation artifacts.
 - `--compat-version <value>`: Specifies the compatibility target version used to compile the project to install. For details, see the [build](#build) section.
-- `--name <value>`: Specifies the name of the installed artifact.
+- `--name <value>`: Specifies the name of the installed artifact. Use a single file name other than `.` or `..`. The name cannot contain spaces, Han characters, colons (`:` or `：`), `/`, or `\`. On Windows, it also cannot end in a period.
 - `--skip-build`: Skips the compilation phase and directly installs artifacts. Requires the project to be already compiled and only works for local installations.
 - `--list`: Prints the list of installed artifacts.
 - `--skip-script`: Skips the compilation and execution of build scripts for the module to install.
@@ -815,7 +815,7 @@ cjpm install --git url              # Installs from a Git URL
 
 The `uninstall` command removes a Cangjie project, deleting its executables and dependency files.
 
-`uninstall` requires the `name` parameter to specify the artifact to uninstall. Multiple names can be specified for sequential removal. The `--root <value>` option specifies the installation path to uninstall (defaults to `$HOME/.cjpm` on Linux/macOS and `%USERPROFILE%/.cjpm` on Windows). Artifacts in `root/bin` and dependencies in `root/libs` are removed.
+`uninstall` requires the `name` parameter to specify the artifact to uninstall. Each name must follow the file name rules for `install --name`. If multiple names are specified, all names are checked before any artifacts are removed. The `--root <value>` option specifies the installation path to uninstall (defaults to `$HOME/.cjpm` on Linux/macOS and `%USERPROFILE%/.cjpm` on Windows). Artifacts in `root/bin` and dependencies in `root/libs` are removed.
 
 > **Note:**
 >

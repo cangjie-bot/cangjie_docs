@@ -854,7 +854,7 @@ target
 - `--cfg` 指定后，能够透传 `cjpm.toml` 中的自定义 `cfg` 选项。
 - `--target-dir <value>` 用于指定编译产物的存放路径。
 - `--compat-version <value>` 用于指定兼容目标版本，编译待安装项目时按该版本编译，说明请参见 [build](#build) 章节。
-- `--name <value>` 用于指定最终安装的产物名。
+- `--name <value>` 用于指定最终安装的产物名。产物名须为单个文件名，不能为 `.` 或 `..`，不能包含空格、汉字、冒号（`:`、`：`）、`/` 或 `\`。Windows 上还不能以 `.` 结尾。
 - `--skip-build` 用于跳过编译阶段以直接安装产物，需要项目处于编译完成状态，且仅在本地安装场景下生效。
 - `--list` 用于打印已安装产物列表。
 - `--skip-script` 配置后，将会跳过待安装模块的构建脚本的编译运行。
@@ -887,7 +887,7 @@ cjpm install org::boo-2.0.0         # 从中心仓安装 org 组织下名为 boo
 
 `uninstall` 用于卸载仓颉项目，清除对应的可执行文件和依赖文件。
 
-`uninstall` 需要配置参数 `name`，以卸载名为 `name` 的产物，配置多个 `name` 时会依次删除。`uninstall` 可以通过 `--root <value>` 指定卸载的可执行文件路径，不配置时 `Linux` / `macOS` 系统下默认为 `$HOME/.cjpm`，`Windows` 系统下默认为 `%USERPROFILE%/.cjpm`，配置时将会卸载安装于 `value/bin` 的产物和安装于 `value/libs` 的依赖。
+`uninstall` 通过参数 `name` 指定要卸载的产物。每个 `name` 需符合 `install --name` 的文件名要求。指定多个名称时，所有名称通过检查后才会依次卸载。`uninstall` 可以通过 `--root <value>` 指定卸载的可执行文件路径，不配置时 `Linux` / `macOS` 系统下默认为 `$HOME/.cjpm`，`Windows` 系统下默认为 `%USERPROFILE%/.cjpm`，配置时将会卸载安装于 `value/bin` 的产物和安装于 `value/libs` 的依赖。
 
 > **注意：**
 >
