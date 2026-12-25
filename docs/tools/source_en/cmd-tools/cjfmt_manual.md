@@ -89,7 +89,7 @@ cjfmt -d testsrc/ -o /home/../testout   # Error if source directory doesn't exis
 
 > - During the scan, `cjfmt` skips symbolic links, Windows reparse points (including junctions), and special files with a warning.
 > - `cjfmt` reports an error if an input directory, output directory, or output file path contains a symbolic link or Windows reparse point. On Windows, use local drive paths or relative paths. On macOS, if `/tmp` is a symbolic link, use `/private/tmp`.
-> - The scan allows up to 128 levels of subdirectories below the input directory and 1,000,000 entries in total. If either limit is exceeded or the scan fails, `cjfmt` exits with an error before writing any files.
+> - The scan allows up to 128 levels of subdirectories below the input directory and 1,000,000 entries in total. The scan fails if `cjfmt` cannot identify a directory or encounters the same directory twice. If either limit is exceeded or the scan fails, `cjfmt` exits with an error before writing any files.
 > - `cjfmt` rejects source and output files with multiple hard links. If `cjfmt` cannot process a file, it continues with the remaining files, keeps completed changes, and returns a nonzero exit code.
 
 ### Formatting Configuration
