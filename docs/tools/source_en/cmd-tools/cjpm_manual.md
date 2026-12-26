@@ -776,7 +776,7 @@ The `install` command installs a Cangjie project. It first compiles the project 
 - `-g`: Generates a `debug` version of the installation artifacts.
 - `--path <value>`: Specifies the local project path to install. Defaults to the current directory.
 - `--root <value>`: Specifies the installation path for executables. Defaults to `$HOME/.cjpm` on Linux/macOS and `%USERPROFILE%/.cjpm` on Windows.
-- `--git <value>`: Specifies the Git URL of the project to install.
+- `--git <value>`: Specifies the project address using the same format as the `git` field for Git dependencies. For a single module, the repository name up to the first period is used as the cache directory name. This part must be nonempty and cannot contain a colon or start or end with whitespace.
 - `--branch <value>`: Specifies the Git branch to install.
 - `--tag <value>`: Specifies the Git tag to install.
 - `--commit <value>`: Specifies the Git commit to install. Use the full commit ID consisting of 40 or 64 hexadecimal characters (`0-9`, `a-f`, `A-F`).
@@ -784,7 +784,7 @@ The `install` command installs a Cangjie project. It first compiles the project 
 - `--cfg`: Allows passing custom `cfg` options from `cjpm.toml`.
 - `--target-dir <value>`: Specifies the output directory for compilation artifacts.
 - `--compat-version <value>`: Specifies the compatibility target version used to compile the project to install. For details, see the [build](#build) section.
-- `--name <value>`: Specifies the name of the installed artifact.
+- `--name <value>`: Specifies the name of the installed artifact. Use a single file name other than `.` or `..`. The name cannot contain spaces, Han characters, colons (`:` or `：`), `/`, or `\`. On Windows, it also cannot end in a period.
 - `--skip-build`: Skips the compilation phase and directly installs artifacts. Requires the project to be already compiled and only works for local installations.
 - `--list`: Prints the list of installed artifacts.
 - `--skip-script`: Skips the compilation and execution of build scripts for the module to install.
@@ -815,7 +815,7 @@ cjpm install --git url              # Installs from a Git URL
 
 The `uninstall` command removes a Cangjie project, deleting its executables and dependency files.
 
-`uninstall` requires the `name` parameter to specify the artifact to uninstall. Multiple names can be specified for sequential removal. The `--root <value>` option specifies the installation path to uninstall (defaults to `$HOME/.cjpm` on Linux/macOS and `%USERPROFILE%/.cjpm` on Windows). Artifacts in `root/bin` and dependencies in `root/libs` are removed.
+`uninstall` requires the `name` parameter to specify the artifact to uninstall. Each name must follow the file name rules for `install --name`. If multiple names are specified, all names are checked before any artifacts are removed. The `--root <value>` option specifies the installation path to uninstall (defaults to `$HOME/.cjpm` on Linux/macOS and `%USERPROFILE%/.cjpm` on Windows). Artifacts in `root/bin` and dependencies in `root/libs` are removed.
 
 > **Note:**
 >
@@ -1265,7 +1265,9 @@ After configuring the main module's `cjpm.toml` as follows, the `pro0` and `pro1
   pro1 = { path = "./pro1" }
 ```
 
-To specify a remote `git` dependency, use the `git` field, which must contain a valid `url` in any format supported by `git`. To configure a `git` dependency, at most one `branch`, `tag`, or `commitId` field can be included to select a specific branch, tag, or commit hash, respectively. If multiple such fields are configured, only the highest-priority configuration will take effect, with the priority order being `commitId` > `branch` > `tag`.
+Use the `git` field to specify a local path, a `file:`, `git:`, `http:`, `https:` or `ssh:` URL, or an address of the form `git@host:path`. Addresses cannot contain line breaks or other control characters. Only local paths may contain spaces. The same rules apply to Git addresses in the manifest and lock file.
+
+To configure a `git` dependency, at most one `branch`, `tag`, or `commitId` field can be included to select a specific branch, tag, or commit hash, respectively. If multiple such fields are configured, only the highest-priority configuration will take effect, with the priority order being `commitId` > `branch` > `tag`.
 
 `commitId` must be a full commit ID consisting of 40 or 64 hexadecimal characters (`0-9`, `a-f`, `A-F`). Abbreviated IDs are not supported.
 
