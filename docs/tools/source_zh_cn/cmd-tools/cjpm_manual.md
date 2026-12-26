@@ -1080,6 +1080,19 @@ main(): Int64 {
 
 传给 `cjc` 的额外编译选项。多模块编译时，每个模块设置的 `compile-option` 对该模块内的所有包生效。
 
+> **注意：**
+>
+> 开发者可以在以下字段中自由填写编译或链接选项，并对所填选项的正确性负责。
+>
+> - `compile-option`
+> - `override-compile-option`
+> - `link-option`
+> - `profile.customized-option`
+>
+> 在 `compile-option` 中填写 `-g` 只会将该选项传给 `cjc`。如需切换到 `debug` 构建模式，请使用 `cjpm build -g`。
+>
+> 在模块、工作空间、单包和目标平台的编译选项以及 `profile.customized-option` 的值中，`cjpm` 会忽略独立的 `--test` 选项并给出警告。运行单元测试请使用 `cjpm test`。
+
 例如：
 
 ```text

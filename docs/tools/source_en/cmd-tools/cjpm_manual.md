@@ -923,6 +923,19 @@ Module version number, managed by the module owner. Format is the same as `cjc-v
 
 Additional compilation options passed to `cjc`. In multi-module builds, each module's `compile-option` applies to all its packages.
 
+> **Note:**
+>
+> You can specify compiler or linker options of your choice in the following fields. You are responsible for ensuring that these options are correct.
+>
+> - `compile-option`
+> - `override-compile-option`
+> - `link-option`
+> - `profile.customized-option`
+>
+> Specifying `-g` in `compile-option` only passes the flag to `cjc`. To build in `debug` mode, use `cjpm build -g`.
+>
+> If you specify `--test` as a standalone compiler option for a module, workspace, package, or target, or in a `profile.customized-option` value, `cjpm` ignores it and issues a warning. Use `cjpm test` to run unit tests.
+
 Example:
 
 ```text
