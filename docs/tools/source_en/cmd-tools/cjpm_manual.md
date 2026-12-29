@@ -986,7 +986,7 @@ Output artifact type: `executable`, `static` (static library), or `dynamic` (dyn
 
 ### "src-dir"
 
-This field can specify the source code storage path. If not specified, it defaults to the `src` directory.
+This field specifies the module's source directory and defaults to `src`. Relative paths are resolved from the directory containing the module's `cjpm.toml`. The source directory must be the module directory itself or one of its subdirectories. For example, `src-dir = "."` uses the module directory as the source directory.
 
 ### "target-dir"
 
@@ -2628,7 +2628,7 @@ The `source-set` identifier is the unique "path" of the source set. This "path" 
 
 ##### src-dir
 
-Specifies the location to search for the package's source code when this source set is enabled.
+Specifies the source directory for this source set. Relative paths are resolved from the directory containing the module's `cjpm.toml`. The source directory must be the module directory itself or one of its subdirectories.
 
 ```toml
 # Possible syntax
