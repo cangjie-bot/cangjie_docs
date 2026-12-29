@@ -1337,6 +1337,8 @@ After configuration, the actual indirect dependency `bbb` used when compiling th
 > **Note:**
 >
 > Only the `replace` field of the entry module takes effect during compilation.
+>
+> In a single-module project, relative paths in `replace` are resolved from the directory containing the entry module's `cjpm.toml`. This also applies when you run `cjpm install --path` from another directory.
 
 ### "ffi.c"
 
