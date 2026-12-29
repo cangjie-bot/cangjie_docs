@@ -84,7 +84,7 @@ let l = rec.height // l = 20
 
 Classes support defining static initializers, where static member variables can be initialized via assignment expressions.
 
-A static initializer starts with the keyword combination `static init`, followed by a parameterless parameter list and a function body, and cannot be modified with access modifiers. The function body must initialize all uninitialized static member variables; otherwise, a compilation error occurs.
+A static initializer starts with the keyword combination `static init`, followed by a parameterless parameter list and a function body, and cannot be modified with access modifiers or `const`. The function body must initialize all uninitialized static member variables; otherwise, a compilation error occurs.
 
 <!-- compile -->
 

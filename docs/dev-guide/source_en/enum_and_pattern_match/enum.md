@@ -73,7 +73,9 @@ enum RGBColor {
 
 > **Note:**
 >
-> `enum` can only be defined at the top-level scope of a source file.
+> - `enum` can only be defined at the top-level scope of a source file.
+> - Constructors and member functions/properties, as well as member functions/properties themselves, should be separated by newlines or semicolons; it is recommended to put each member on its own line.
+> - Enum constructors support only the conditional-compilation annotation (`@When`), `@Deprecated`, and the ArkTS interop annotation `@RawValue`; other built-in annotations are not supported.
 
 ## Usage of enum
 
