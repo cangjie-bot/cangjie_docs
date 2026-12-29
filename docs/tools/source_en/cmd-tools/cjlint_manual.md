@@ -30,6 +30,12 @@ Options:
    --import-path <value>   Add .cjo search path
 ```
 
+> **Note:**
+>
+> Even when you specify only a source directory with `-f`, `cjlint` may automatically compile macro packages and execute macro functions during expansion. These functions can read and write files and access the network within the permissions of the current environment.
+>
+> Check only trusted source code, macro packages, and dependencies directly on your machine. For unverified projects or external contributions, use an isolated environment with restricted file and network access and no sensitive credentials.
+
 To run a code check, use `-f` to specify at least one source directory. The argument cannot be empty.
 
 ```bash
