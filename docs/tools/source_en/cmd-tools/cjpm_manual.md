@@ -1989,6 +1989,12 @@ The configuration content is described as follows:
     - `repository/<key>-<urlhash>/index` and `repository/<key>-<urlhash>/source` store the registry index and package source code, respectively. `<key>` is the registry configuration name, currently `home`. `<urlhash>` is the hash of the registry URL with one optional trailing slash removed.
 - `global.strict-tls` is used to configure the TLS certificate verification method. The default is normal verification; when set to `false`, certificate verification is disabled.
 
+> **Note:**
+>
+> Before extracting a dependency from the central repository, `cjpm` checks the entire `.cjp` archive. Each entry must have a relative path that stays within the package root (`<module-name>-<version>/`) after normalization. Paths must not contain a `..` component, a colon (including one in a drive prefix), or a backslash.
+>
+> Only directories and regular files are allowed. Symbolic links are rejected even if they point to files or directories inside the archive. If a path is invalid or the archive contains a symbolic link, hard link, device file, named pipe, or other special entry, `cjpm` rejects the archive before extraction and reports the entry name and type. During extraction, `cjpm` does not overwrite existing files.
+
 ## Configuration and Cache Directories
 
 The storage path for files downloaded by `cjpm` via `git` can be specified using the `CJPM_CONFIG` environment variable. If not specified, the default location on `Linux/macOS` is `$HOME/.cjpm`, and on `Windows` it is `%USERPROFILE%/.cjpm`.
